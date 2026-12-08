@@ -44,10 +44,13 @@ test('shared presentation keeps update priority and limits source warnings to th
   Object.assign(config, {
     extensionsTrack: true,
     extensions: [{ id: 'a', version: '1.0' }],
-    extensionsInfo: [{ id: 'a', version: '2.0' }],
+    extensionsInfo: [{ id: 'a', version: '2.0', updateUrl: 'https://example.com/updates' }],
     woolyssError: 'Failed to fetch', woolyssDataStale: true,
     buildFeedSources: [{ stale: true }]
   })
+  assert.equal(getUpdatePresentation(config).badgeStatus, 'chromium')
+  assert.deepEqual(getUpdatePresentation(config).extensionsInfo, [])
+  config.trackExternalExtensionUpdates = true
   const state = getUpdatePresentation(config)
   assert.equal(state.badgeStatus, 'both')
   assert.equal(state.hasStaleBuildSource, false)

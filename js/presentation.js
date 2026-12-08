@@ -1,6 +1,7 @@
 import { getBuildSelectionStatus, hasSnapshotRevisionUpdate } from './core.js'
 import { getChromiumVersionStatus } from './versions.js'
 import { getBadgePresentation, getBadgeStatus } from './badge.js'
+import { isStoreUpdateEndpoint } from './extension-updates.js'
 
 // Pure derived state shared by the popup and the service worker. snapshotNotice
 // is popup-local UI memory: acknowledging storage must not hide an open notice.
@@ -18,13 +19,18 @@ export const getUpdatePresentation = (config = {}, { snapshotNotice = null } = {
     : null
   const snapshotRevisionUpdate = Boolean(nextNotice)
   const hasStaleBuildSource = current?.source?.stale === true
+  const extensionsInfo = (config.extensionsInfo ?? []).filter(({ updateUrl }) =>
+    config.trackExternalExtensionUpdates === true || isStoreUpdateEndpoint(updateUrl)
+  )
   const badgeStatus = getBadgeStatus({
     ...config,
+    extensionsInfo,
     availableVersion: current?.version,
     snapshotRevisionUpdate
   })
   return {
     current,
+    extensionsInfo,
     selectionStatus,
     versionStatus,
     snapshotRevisionPending,

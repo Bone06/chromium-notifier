@@ -170,6 +170,7 @@ test('background registers listeners, deduplicates checks and isolates extension
   assert.equal(events.storage.listeners.length, 1)
 
   const pendingFetches = []
+  extensions = [{ id: 'external', type: 'extension', updateUrl: 'https://example.com/updates' }]
   fetchImplementation = url => new Promise(resolve => {
     pendingFetches.push({ resolve, url: String(url) })
   })
@@ -205,6 +206,8 @@ test('background registers listeners, deduplicates checks and isolates extension
     schemaVersion: 1, signature: 'A'.repeat(86)
   })))
   assert.deepEqual(await manualResponse, { ok: true })
+  assert.equal(fetchCalls, 2)
+  assert.deepEqual(store.extensionsErrors, [])
   assert.equal(store.versions.win64[0].version, '150.0.0.1')
   assert.equal(store.buildFeedEtag, '"feed-1"')
   assert.equal(store.buildFeedKeyId, 'feed-2026-02')
@@ -213,25 +216,36 @@ test('background registers listeners, deduplicates checks and isolates extension
     'hibbiki-win64': '1'
   })
 
-  extensions = [{
+  extensions = [...extensions, {
     id: 'broken',
     type: 'extension',
     updateUrl: 'file:///invalid-update.xml'
   }]
+  store.trackExternalExtensionUpdates = true
   const secondFeed = createBuildFeed('150.0.0.2')
   Object.assign(secondFeed.builds[0], { channel: 'snapshot', revision: '2' })
-  fetchImplementation = async url => String(url).endsWith('.sig')
-    ? new Response(JSON.stringify({
-          algorithm: 'ECDSA-P256-SHA256', keyId: 'feed-2026-02',
-          schemaVersion: 1, signature: 'A'.repeat(86)
-        }))
-    : new Response(JSON.stringify(secondFeed), {
-        headers: { etag: '"feed-2"' }
-      })
+  let externalRequests = 0
+  fetchImplementation = async url => {
+    if (new URL(url).hostname === 'example.com') {
+      externalRequests += 1
+      return new Response(
+        '<gupdate><app appid="external"><updatecheck status="ok" version="2.0" codebase="https://example.com/extension.crx" /></app></gupdate>'
+      )
+    }
+    if (String(url).endsWith('.sig')) {
+      return new Response(JSON.stringify({
+        algorithm: 'ECDSA-P256-SHA256', keyId: 'feed-2026-02',
+        schemaVersion: 1, signature: 'A'.repeat(86)
+      }))
+    }
+    return new Response(JSON.stringify(secondFeed), { headers: { etag: '"feed-2"' } })
+  }
   const isolatedResponse = new Promise(resolve => {
     events.message.listeners[0]({ type: 'check-now' }, {}, resolve)
   })
   assert.deepEqual(await isolatedResponse, { ok: true })
+  assert.equal(externalRequests, 1)
+  assert.equal(store.extensionsInfo.find(info => info.id === 'external')?.version, '2.0')
   assert.equal(store.versions.win64[0].version, '150.0.0.2')
   assert.equal(store.buildFeedEtag, '"feed-2"')
   assert.equal(store.buildFeedKeyId, 'feed-2026-02')

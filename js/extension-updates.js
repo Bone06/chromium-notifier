@@ -173,6 +173,12 @@ export const createExtensionUpdateUrl = (
   return url
 }
 
+export const isStoreUpdateEndpoint = value => {
+  const url = getHttpUrl(value)
+  return url?.origin === 'https://clients2.google.com' &&
+    url.pathname === '/service/update2/crx'
+}
+
 export const createExtensionUpdateBatches = (
   updateUrl,
   ids,

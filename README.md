@@ -55,9 +55,11 @@ management where Chromium permits it.
 - cached data and per-source stale/error reporting;
 - conditional ETag feed requests to avoid downloading unchanged metadata.
 
-Tracking arbitrary extension update servers requires the broad HTTP/HTTPS host
-permissions declared in `manifest.json`. This is an intentional compatibility
-trade-off and must be reviewed before distribution.
+With extension update tracking enabled, the notifier checks the Chrome Web Store
+by default. **Track updates from external sources** is off by default and lets
+the notifier contact update servers specified by installed extensions. Enable it
+only if you trust those sources. The manifest declares HTTP/HTTPS host access to
+support this optional feature.
 
 ## Installation
 

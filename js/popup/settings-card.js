@@ -16,6 +16,7 @@ export const Settings = ({
   selectionStatus,
   tag,
   themeMode = 'browser',
+  trackExternalExtensionUpdates,
   useCustomColors,
   versions
 }) => html`
@@ -118,6 +119,25 @@ export const Settings = ({
           />
           Track extension updates
         </label>
+      </p>
+
+      <p style="margin: 1rem 0;">
+        <label>
+          <input
+            aria-describedby="external-update-warning"
+            checked="${trackExternalExtensionUpdates === true}"
+            disabled="${!extensionsTrack}"
+            name="trackExternalExtensionUpdates"
+            onChange="${changeBoolSetting}"
+            style="margin: 0.25rem 0.25rem 0 0"
+            type="checkbox"
+          />
+          Track updates from external sources
+        </label>
+        <small id="external-update-warning" class="selected-build-details">
+          This contacts update servers specified by installed extensions.
+          Enable it only if you trust those sources.
+        </small>
       </p>
 
       <label class="theme-setting">

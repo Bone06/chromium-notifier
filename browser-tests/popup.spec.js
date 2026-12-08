@@ -52,6 +52,35 @@ test('palette picker supports keyboard navigation and retains its selection', as
   await expect(page.locator('html')).toHaveAttribute('data-accent', 'teal')
 })
 
+test('external update links appear only while external tracking is enabled', async ({ page }) => {
+  await page.getByText('Settings', { exact: true }).click()
+  const externalTracking = page.getByRole('checkbox', { name: 'Track updates from external sources' })
+  await expect(externalTracking).not.toBeChecked()
+  await expect(externalTracking).toHaveAccessibleDescription(/Enable it only if you trust those sources/)
+
+  const codebase = 'https://example.com/extension.crx'
+  await page.evaluate(async codebase => {
+    await popupFixture.set({
+      extensionsInfo: [{
+        id: 'a'.repeat(32), version: '2.0.0', status: 'ok', codebase,
+        updateUrl: 'https://example.com/updates'
+      }]
+    })
+  }, codebase)
+  const card = page.locator('details').filter({ has: page.getByText('1 Extensions', { exact: true }) })
+  await card.getByText('1 Extensions', { exact: true }).click()
+  const updateLink = card.getByRole('link', { name: 'v2.0.0', exact: true })
+  await expect(updateLink).toHaveCount(0)
+
+  await externalTracking.check()
+  await expect(updateLink).toBeVisible()
+  await expect(updateLink).toHaveAttribute('href', codebase)
+
+  await externalTracking.uncheck()
+  await expect(updateLink).toHaveCount(0)
+  expect(await page.evaluate(() => popupFixture.store.extensionsInfo.length)).toBe(1)
+})
+
 test('snapshot notice survives acknowledgment only until the popup reopens', async ({ page }) => {
   await page.getByText('Settings', { exact: true }).click()
   await page.getByRole('checkbox', { name: 'Notify about new snapshot revisions' }).check()

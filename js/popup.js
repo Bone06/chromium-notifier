@@ -1,6 +1,7 @@
 import { Component, render } from './vendor/preact-11.3.0.mjs'
 import { getConfig, getInstalledExtensions } from './utils.js'
 import { getUpdatePresentation } from './presentation.js'
+import { isStoreUpdateEndpoint } from './extension-updates.js'
 import { html } from './popup/html.js'
 import { ChromiumInfo } from './popup/chromium-card.js'
 import { ExtensionsInfo } from './popup/extensions-card.js'
@@ -171,7 +172,6 @@ class App extends Component {
       extensions,
       extensionsErrors,
       extensionsGeneralError,
-      extensionsInfo,
       extensionsTrack,
       extensionsUpdateSummary,
       lastAttemptAt,
@@ -183,6 +183,7 @@ class App extends Component {
       self,
       tag,
       themeMode,
+      trackExternalExtensionUpdates,
       accentPalette,
       useCustomColors,
       versions,
@@ -190,9 +191,12 @@ class App extends Component {
       woolyssError
     }
   ) {
-    const { current, selectionStatus, snapshotRevisionUpdate, versionStatus } = getUpdatePresentation(
+    const { current, extensionsInfo, selectionStatus, snapshotRevisionUpdate, versionStatus } = getUpdatePresentation(
       this.state, { snapshotNotice: this.state.snapshotNotice }
     )
+    const visibleExtensionErrors = trackExternalExtensionUpdates === true
+      ? extensionsErrors
+      : (extensionsErrors ?? []).filter(({ updateUrl }) => isStoreUpdateEndpoint(updateUrl))
 
     return html`
       <main class="popup">
@@ -224,10 +228,10 @@ class App extends Component {
             <${ExtensionsInfo}
               currentVersion="${currentVersion}"
               extensions="${extensions}"
-              extensionsErrors="${extensionsErrors}"
+              extensionsErrors="${visibleExtensionErrors}"
               extensionsGeneralError="${extensionsGeneralError}"
               extensionsInfo="${extensionsInfo}"
-              extensionsUpdateSummary="${extensionsUpdateSummary}"
+              extensionsUpdateSummary="${trackExternalExtensionUpdates === true ? extensionsUpdateSummary : {}}"
               managementError="${managementError}"
               onRemoveExtension="${this.onRemoveExtension}"
               onToggleExtension="${this.onToggleExtension}"
@@ -247,6 +251,7 @@ class App extends Component {
           selectionStatus="${selectionStatus}"
           tag="${tag}"
           themeMode="${themeMode}"
+          trackExternalExtensionUpdates="${trackExternalExtensionUpdates}"
           useCustomColors="${useCustomColors}"
           versions="${versions}"
         />

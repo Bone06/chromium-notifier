@@ -152,7 +152,7 @@ const update = async (...args) => {
 
   const { arch, os, uaFullVersion } = await getUserAgentData()
   const extensionJob = extensionsTrack
-    ? getExtensionsInfo(uaFullVersion)
+    ? getExtensionsInfo(uaFullVersion, config)
     : Promise.resolve(null)
   const [buildFeedResult, extensionResult] = await Promise.allSettled([
     buildFeedJob,
@@ -264,12 +264,13 @@ const updateBadge = async () => {
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName !== 'local') return
   const badgeTask = runBackgroundTask('Badge update', updateBadge())
-  if (changes.extensionsTrack?.newValue === true && changes.extensionsTrack.oldValue !== true) {
-    const check = currentUpdate
-      ? currentUpdate.then(async () => {
-          if ((await getConfig()).extensionsTrack) await main('tracking-enabled')
-        })
-      : main('tracking-enabled')
+  const enabled = [changes.extensionsTrack, changes.trackExternalExtensionUpdates]
+    .some(change => change?.newValue === true && change.oldValue !== true)
+  if (enabled) {
+    const check = (async () => {
+      if (currentUpdate) await currentUpdate
+      if ((await getConfig()).extensionsTrack) await main('tracking-enabled')
+    })()
     runBackgroundTask('Extension tracking update', check)
   }
   return badgeTask

@@ -203,9 +203,17 @@ test('popup renders the tracked build and handles refresh and theme changes', as
   assert.equal(app.querySelector('.revision-update-label'), null)
 
   const track = app.querySelector('input[name="extensionsTrack"]')
+  const externalTrack = app.querySelector('input[name="trackExternalExtensionUpdates"]')
+  assert.equal(Boolean(externalTrack.checked), false)
+  assert.equal(externalTrack.hasAttribute('disabled'), true)
   track.checked = true
   track.dispatchEvent(new window.Event('change', { bubbles: true }))
   assert.equal(store.extensionsTrack, true)
+  await flush()
+  assert.equal(externalTrack.hasAttribute('disabled'), false)
+  externalTrack.checked = true
+  externalTrack.dispatchEvent(new window.Event('change', { bubbles: true }))
+  assert.equal(store.trackExternalExtensionUpdates, true)
   track.checked = false
   track.dispatchEvent(new window.Event('change', { bubbles: true }))
   await flush()

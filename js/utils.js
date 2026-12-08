@@ -6,6 +6,7 @@ import {
   filterRelevantExtensions,
   getChromiumVersionFromUserAgentData,
   getSafeExtensionUpdateUrl,
+  isStoreUpdateEndpoint,
   mapPlatformToArch,
   migrateStoredConfig,
   parseUpdateManifest
@@ -329,11 +330,10 @@ export const getConfig = async () => {
   }
 }
 
-export const getExtensionsInfo = async currentVersion => {
-  const extensions = (await getInstalledExtensions()).map(ext => ({
-    id: ext.id,
-    updateUrl: ext.updateUrl
-  }))
+export const getExtensionsInfo = async (currentVersion, { trackExternalExtensionUpdates = false } = {}) => {
+  const extensions = (await getInstalledExtensions()).filter(({ updateUrl }) =>
+    trackExternalExtensionUpdates === true || isStoreUpdateEndpoint(updateUrl)
+  )
 
   return await fetchExtensionsInfo(extensions, currentVersion)
 }
