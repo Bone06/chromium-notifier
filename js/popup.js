@@ -2,6 +2,7 @@ import { Component, render } from './vendor/preact-11.3.0.mjs'
 import { getConfig, getInstalledExtensions } from './utils.js'
 import { getUpdatePresentation } from './presentation.js'
 import { isStoreUpdateEndpoint } from './extension-updates.js'
+import { getExternalSource, hasExternalSourcePermission } from './external-source-permissions.js'
 import { html } from './popup/html.js'
 import { ChromiumInfo } from './popup/chromium-card.js'
 import { ExtensionsInfo } from './popup/extensions-card.js'
@@ -20,6 +21,7 @@ class App extends Component {
     extensionsGeneralError: null,
     extensionsInfo: [],
     extensionsUpdateSummary: {},
+    externalGrants: {},
     managementError: null,
     pendingExtensionIds: [],
     self: {},
@@ -56,7 +58,37 @@ class App extends Component {
   }
 
   refreshExtensions = async () => {
-    this.setState({ extensions: await getInstalledExtensions() })
+    const extensions = await getInstalledExtensions()
+    const sources = [...new Map(extensions.map(({ updateUrl }) => {
+      const source = getExternalSource(updateUrl, true)
+      return [source?.origin, source]
+    }).filter(([origin]) => origin)).values()]
+    const externalGrants = Object.fromEntries(await Promise.all(sources.map(async source =>
+      [source.origin, await hasExternalSourcePermission(source)]
+    )))
+    this.setState({ extensions, externalGrants })
+  }
+
+  onExternalSourcePermission = async source => {
+    try {
+      const granted = this.state.externalGrants[source.origin] === true
+      if (granted) {
+        await chrome.permissions.remove({ origins: [source.pattern] })
+        const config = await getConfig()
+        await chrome.storage.local.set({
+          extensionsInfo: (config.extensionsInfo ?? []).filter(({ updateUrl }) =>
+            getExternalSource(updateUrl, true)?.origin !== source.origin),
+          extensionsErrors: (config.extensionsErrors ?? []).filter(({ updateUrl }) =>
+            getExternalSource(updateUrl, true)?.origin !== source.origin)
+        })
+      } else {
+        const approved = await chrome.permissions.request({ origins: [source.pattern] })
+        if (approved) this.onCheckNow()
+      }
+      await this.refreshExtensions()
+    } catch (error) {
+      console.error(error)
+    }
   }
 
   onManagementChange = () => {
@@ -148,6 +180,7 @@ class App extends Component {
     const config = await getConfig()
     if (this.mounted) {
       this.setState(config, () => this.refreshSnapshotNotice(this.state))
+      this.refreshExtensions().catch(error => console.error(error))
     }
   }
 
@@ -164,6 +197,7 @@ class App extends Component {
     _props,
     {
       arch,
+      allowInsecureExtensionUpdates,
       badgeColors,
       buildFeedKeyId,
       checking,
@@ -173,6 +207,7 @@ class App extends Component {
       extensionsErrors,
       extensionsGeneralError,
       extensionsTrack,
+      externalGrants,
       extensionsUpdateSummary,
       lastAttemptAt,
       lastErrorAt,
@@ -243,10 +278,14 @@ class App extends Component {
       <${Section}>
         <${Settings}
           accentPalette="${accentPalette}"
+          allowInsecureExtensionUpdates="${allowInsecureExtensionUpdates}"
           arch="${arch}"
           badgeColors="${badgeColors}"
           current="${current}"
           extensionsTrack="${extensionsTrack}"
+          extensions="${extensions}"
+          externalGrants="${externalGrants}"
+          onExternalSourcePermission="${this.onExternalSourcePermission}"
           notifySnapshotRevisions="${notifySnapshotRevisions}"
           selectionStatus="${selectionStatus}"
           tag="${tag}"

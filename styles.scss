@@ -108,6 +108,14 @@ label {
   }
 }
 
+.checkbox-setting {
+  align-items: center;
+  display: inline-flex;
+  gap: token.$space-1;
+
+  > input[type="checkbox"] { flex: 0 0 auto; margin: 0; }
+}
+
 // Keep native select semantics and keyboard handling, with a themed picker on
 // supporting Chromium versions. Older versions retain their native fallback.
 @supports (appearance: base-select) {
@@ -500,3 +508,19 @@ button.check-now {
 .last-error { margin-top: token.$space-2; }
 .theme-setting,
 .accent-setting { display: block; margin: token.$space-3 0; }
+.external-source-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+
+  span {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  button {
+    flex: none;
+  }
+}

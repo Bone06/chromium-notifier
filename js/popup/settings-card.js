@@ -1,6 +1,7 @@
 import { html } from './html.js'
 import { DEFAULT_BADGE_COLORS } from '../badge.js'
 import { getCompactBuildName, getPlatformDisplayName } from '../core.js'
+import { getExternalSource } from '../external-source-permissions.js'
 import {
   changeAccent, changeBadgeColor, changeBoolSetting, changePlatform,
   changeTag, changeTheme
@@ -12,6 +13,10 @@ export const Settings = ({
   badgeColors = {},
   current,
   extensionsTrack,
+  extensions = [],
+  externalGrants = {},
+  onExternalSourcePermission,
+  allowInsecureExtensionUpdates,
   notifySnapshotRevisions,
   selectionStatus,
   tag,
@@ -96,12 +101,11 @@ export const Settings = ({
       </label>
 
       <p style="margin: 1rem 0;">
-        <label>
+        <label class="checkbox-setting">
           <input
             checked="${notifySnapshotRevisions}"
             name="notifySnapshotRevisions"
             onChange="${changeBoolSetting}"
-            style="margin: 0.25rem 0.25rem 0 0"
             type="checkbox"
           />
           Notify about new snapshot revisions
@@ -109,12 +113,11 @@ export const Settings = ({
       </p>
 
       <p style="margin: 1rem 0;">
-        <label>
+        <label class="checkbox-setting">
           <input
             checked="${extensionsTrack}"
             name="extensionsTrack"
             onChange="${changeBoolSetting}"
-            style="margin: 0.25rem 0.25rem 0 0"
             type="checkbox"
           />
           Track extension updates
@@ -122,21 +125,50 @@ export const Settings = ({
       </p>
 
       <p style="margin: 1rem 0;">
-        <label>
+        <label class="checkbox-setting">
           <input
             aria-describedby="external-update-warning"
             checked="${trackExternalExtensionUpdates === true}"
             disabled="${!extensionsTrack}"
             name="trackExternalExtensionUpdates"
             onChange="${changeBoolSetting}"
-            style="margin: 0.25rem 0.25rem 0 0"
             type="checkbox"
           />
           Track updates from external sources
         </label>
         <small id="external-update-warning" class="selected-build-details">
-          This contacts update servers specified by installed extensions.
-          Enable it only if you trust those sources.
+          Only approved sources are contacted. Grant access to each trusted server below.
+        </small>
+      </p>
+
+      ${trackExternalExtensionUpdates && [...new Map(extensions.map(({ updateUrl }) => {
+        const source = getExternalSource(updateUrl, true)
+        return [source?.origin, source]
+      }).filter(([origin]) => origin)).values()].map(source => html`
+        <p class="external-source-setting" key="${source.origin}">
+          <span>${source.origin}${source.insecure ? ' (HTTP)' : ''}</span>
+          <button
+            disabled="${source.insecure && !allowInsecureExtensionUpdates}"
+            onClick="${() => onExternalSourcePermission(source)}"
+            type="button"
+          >${externalGrants[source.origin] ? 'Revoke access' : 'Allow access'}</button>
+        </p>
+      `)}
+
+      <p style="margin: 1rem 0;">
+        <label class="checkbox-setting">
+          <input
+            checked="${allowInsecureExtensionUpdates === true}"
+            disabled="${!extensionsTrack || !trackExternalExtensionUpdates}"
+            name="allowInsecureExtensionUpdates"
+            onChange="${changeBoolSetting}"
+            type="checkbox"
+          />
+          Allow insecure HTTP sources
+        </label>
+        <small class="selected-build-details">
+          HTTP sends update requests without encryption. Network observers can read or alter responses.
+          Enable only for sources you trust; this may also reach private networks through DNS.
         </small>
       </p>
 
@@ -164,12 +196,11 @@ export const Settings = ({
       </label>
 
       <p style="margin: 0;">
-        <label>
+        <label class="checkbox-setting">
           <input
             checked="${useCustomColors}"
             name="useCustomColors"
             onChange="${changeBoolSetting}"
-            style="margin: 0 0.25rem 0 0"
             type="checkbox"
           />
           Use custom badge colors

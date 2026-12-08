@@ -11,6 +11,7 @@ import {
   migrateStoredConfig,
   parseUpdateManifest
 } from './core.js'
+import { getExternalSource, hasExternalSourcePermission } from './external-source-permissions.js'
 
 const addIfNew = (arr = [], item) =>
   item === undefined ? arr : [...new Set([...arr]).add(item)]
@@ -330,10 +331,18 @@ export const getConfig = async () => {
   }
 }
 
-export const getExtensionsInfo = async (currentVersion, { trackExternalExtensionUpdates = false } = {}) => {
-  const extensions = (await getInstalledExtensions()).filter(({ updateUrl }) =>
-    trackExternalExtensionUpdates === true || isStoreUpdateEndpoint(updateUrl)
-  )
+export const getExtensionsInfo = async (currentVersion, {
+  trackExternalExtensionUpdates = false,
+  allowInsecureExtensionUpdates = false
+} = {}) => {
+  const installed = await getInstalledExtensions()
+  const checks = await Promise.all(installed.map(async extension => {
+    if (isStoreUpdateEndpoint(extension.updateUrl)) return true
+    if (!trackExternalExtensionUpdates) return false
+    const source = getExternalSource(extension.updateUrl, allowInsecureExtensionUpdates)
+    return source ? hasExternalSourcePermission(source) : false
+  }))
+  const extensions = installed.filter((_, index) => checks[index])
 
   return await fetchExtensionsInfo(extensions, currentVersion)
 }

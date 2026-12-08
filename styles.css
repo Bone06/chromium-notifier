@@ -207,6 +207,16 @@ label > select:hover:not(:disabled) {
   border-color: var(--muted-text);
 }
 
+.checkbox-setting {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.25rem;
+}
+.checkbox-setting > input[type=checkbox] {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
 @supports (appearance: base-select) {
   select,
   select::picker(select) {
@@ -647,4 +657,19 @@ button.check-now:hover {
 .accent-setting {
   display: block;
   margin: 0.75rem 0;
+}
+
+.external-source-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.external-source-setting span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.external-source-setting button {
+  flex: none;
 }

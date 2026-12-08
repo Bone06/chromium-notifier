@@ -264,7 +264,7 @@ const updateBadge = async () => {
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName !== 'local') return
   const badgeTask = runBackgroundTask('Badge update', updateBadge())
-  const enabled = [changes.extensionsTrack, changes.trackExternalExtensionUpdates]
+  const enabled = [changes.extensionsTrack, changes.trackExternalExtensionUpdates, changes.allowInsecureExtensionUpdates]
     .some(change => change?.newValue === true && change.oldValue !== true)
   if (enabled) {
     const check = (async () => {

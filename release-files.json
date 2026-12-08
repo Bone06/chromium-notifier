@@ -14,6 +14,7 @@
   "js/build-feed.js",
   "js/core.js",
   "js/extension-updates.js",
+  "js/external-source-permissions.js",
   "js/feed-signature.js",
   "js/popup.js",
   "js/popup/chromium-card.js",

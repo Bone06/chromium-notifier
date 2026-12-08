@@ -28,8 +28,12 @@ does not by itself close an audit or production-deployment gate.
     retains read/execute access without write access. No key rotation is needed
     for this finding. The production host's key permissions remain a separate
     deployment verification.
-  - [ ] Harden external-source permissions and make insecure HTTP a separate
-    explicit opt-in. Recheck the affected paths and record the residual DNS risk.
+  - [x] Harden external-source permissions and make insecure HTTP a separate
+    explicit opt-in. Permanent host access is limited to the signed feed and
+    Chrome Web Store; external hosts need individual approval. HTTP is off by
+    default and needs both its own switch and host approval. Unit and isolated
+    browser checks passed. DNS names can still resolve to private addresses
+    after validation; review that residual risk during the final security audit.
 - [x] **Deploy the audited Chromatic Feed changes to production.** Commit
   `45767bb` was staged from a SHA-256-verified archive on 2026-12-08. All 43
   staged tests passed under Node.js 26 LTS; the old application was retained

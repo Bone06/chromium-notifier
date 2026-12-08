@@ -112,6 +112,9 @@ test('background registers listeners, deduplicates checks and isolates extension
     return fetchImplementation(...args)
   }
   globalThis.chrome = {
+    permissions: {
+      contains: async ({ origins }) => origins[0] === 'https://example.com/*'
+    },
     action: {
       setBadgeBackgroundColor: value => actionCalls.push(['color', value]),
       setBadgeText: value => actionCalls.push(['text', value]),
@@ -251,7 +254,7 @@ test('background registers listeners, deduplicates checks and isolates extension
   assert.equal(store.buildFeedKeyId, 'feed-2026-02')
   assert.equal(store.extensionsGeneralError, null)
   assert.deepEqual(store.snapshotRevisionsSeen, { 'hibbiki-win64': '1' })
-  assert.match(store.extensionsErrors[0].message, /Invalid extension update URL/)
+  assert.deepEqual(store.extensionsErrors, [])
 
   extensions = []
   const fetchesBeforeNotModified = fetchCalls

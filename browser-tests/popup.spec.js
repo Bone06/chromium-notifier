@@ -62,7 +62,7 @@ test('external update links appear only while external tracking is enabled', asy
   await page.getByText('Settings', { exact: true }).click()
   const externalTracking = page.getByRole('checkbox', { name: 'Track updates from external sources' })
   await expect(externalTracking).not.toBeChecked()
-  await expect(externalTracking).toHaveAccessibleDescription(/Enable it only if you trust those sources/)
+  await expect(externalTracking).toHaveAccessibleDescription(/Grant access to each trusted server/)
 
   const codebase = 'https://example.com/extension.crx'
   await page.evaluate(async codebase => {
@@ -79,6 +79,9 @@ test('external update links appear only while external tracking is enabled', asy
   await expect(updateLink).toHaveCount(0)
 
   await externalTracking.check()
+  await expect(page.getByRole('button', { name: 'Allow access' })).toBeVisible()
+  await page.getByRole('button', { name: 'Allow access' }).click()
+  await expect(page.getByRole('button', { name: 'Revoke access' })).toBeVisible()
   await expect(updateLink).toBeVisible()
   await expect(updateLink).toHaveAttribute('href', codebase)
 

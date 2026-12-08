@@ -38,7 +38,8 @@ export const test = base.extend({
     await page.addInitScript(() => {
       const extension = {
         id: 'a'.repeat(32), name: 'Long extension name '.repeat(20),
-        version: '1.0.0', type: 'extension', enabled: true, installType: 'development'
+        version: '1.0.0', type: 'extension', enabled: true, installType: 'development',
+        updateUrl: 'https://example.com/updates'
       }
       const initial = {
         schemaVersion: 1, arch: 'win64', tag: 'snapshot', extensionsTrack: true,
@@ -55,6 +56,7 @@ export const test = base.extend({
       }
       const store = JSON.parse(localStorage.getItem('popup-test-store') || 'null') || initial
       const listeners = new Set()
+      const grantedOrigins = new Set()
       const event = { addListener () {}, removeListener () {} }
       const set = async values => {
         const changes = Object.fromEntries(Object.entries(values).map(([key, newValue]) => [
@@ -66,6 +68,17 @@ export const test = base.extend({
       }
       globalThis.popupFixture = { store, set }
       globalThis.chrome = {
+        permissions: {
+          contains: async ({ origins }) => origins.every(origin => grantedOrigins.has(origin)),
+          request: async ({ origins }) => {
+            origins.forEach(origin => grantedOrigins.add(origin))
+            return true
+          },
+          remove: async ({ origins }) => {
+            origins.forEach(origin => grantedOrigins.delete(origin))
+            return true
+          }
+        },
         management: {
           get: (_id, callback) => callback({ id: 'self', version: '4.2.0' }),
           getAll: callback => callback([extension]),
