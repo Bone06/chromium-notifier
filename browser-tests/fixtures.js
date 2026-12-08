@@ -65,7 +65,7 @@ export const test = base.extend({
       globalThis.popupFixture = { store, set }
       globalThis.chrome = {
         management: {
-          get: (_id, callback) => callback({ id: 'self', version: '4.1.0' }),
+          get: (_id, callback) => callback({ id: 'self', version: '4.2.0' }),
           getAll: callback => callback([extension]),
           onDisabled: event, onEnabled: event, onInstalled: event, onUninstalled: event
         },

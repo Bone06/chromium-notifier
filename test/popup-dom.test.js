@@ -44,7 +44,7 @@ test('popup renders the tracked build and handles refresh and theme changes', as
   let respondToCheck
   const chrome = {
     management: {
-      get: (_id, callback) => callback({ id: 'self', version: '4.1.0' }),
+      get: (_id, callback) => callback({ id: 'self', version: '4.2.0' }),
       getAll: callback => callback([]),
       onDisabled: managementListeners(),
       onEnabled: managementListeners(),

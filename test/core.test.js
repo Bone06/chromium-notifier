@@ -64,8 +64,8 @@ test('manifest pins the final extension id', async () => {
     manifest.update_url,
     'https://raw.githubusercontent.com/Bone06/chromium-notifier/master/gupdate.xml'
   )
-  assert.equal(manifest.version, '4.1.0')
-  assert.equal(manifest.version_name, '4.1.0')
+  assert.equal(manifest.version, '4.2.0')
+  assert.equal(manifest.version_name, '4.2.0')
 })
 
 test('gupdate publishes the current release', async () => {

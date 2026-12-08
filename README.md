@@ -16,6 +16,7 @@ management where Chromium permits it.
   and verified production feed deployment on Node.js 26 LTS.
   See [release gates](RELEASE_CHECKLIST.md).
 - The current stable release is Manifest V3 version 4.1.0.
+- The development manifest is set to 4.2.0 in preparation for the next release.
 - Version 4.0.0 is retired: it cannot verify the currently signed production
   feed. Update to 4.1.0; unpacked installations must be reloaded from current
   source.
