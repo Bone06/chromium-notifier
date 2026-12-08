@@ -26,14 +26,14 @@ test('popup pins the verified stable Preact 11 release', async () => {
     'utf8'
   )
   const vendor = await readFile(
-    new URL('../js/vendor/preact-11.0.2.mjs', import.meta.url)
+    new URL('../js/vendor/preact-11.3.0.mjs', import.meta.url)
   )
 
-  assert.match(source, /vendor\/preact-11\.0\.2\.mjs/)
-  assert.match(notices, /Preact 11\.0\.2/)
+  assert.match(source, /vendor\/preact-11\.3\.0\.mjs/)
+  assert.match(notices, /Preact 11\.3\.0/)
   assert.equal(
     createHash('sha256').update(vendor).digest('hex'),
-    '4d2617f3f082550223d37f781114b5f723362fc4a337459715a7083664dc10c1'
+    '948b322c19f2fe6f0e9a8ba7f893fe5336666f2c731809f108dcefe4f8b84911'
   )
 })
 

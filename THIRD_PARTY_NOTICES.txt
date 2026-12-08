@@ -1,12 +1,12 @@
 Third-party software notices
 ============================
 
-Preact 11.0.2
+Preact 11.3.0
 Source: https://github.com/preactjs/preact
-Package: https://registry.npmjs.org/preact/-/preact-11.0.2.tgz
-Package integrity: sha512-ofG+Lqznbt13JKDjdWPLTo5ONBqcNgidqnLRzJBG6PZjzGXOLRd5y9r448+HUofTyDbgKWVrPhHP0IgcxEZslQ==
-Bundled file: js/vendor/preact-11.0.2.mjs
-Bundled file SHA-256: 4d2617f3f082550223d37f781114b5f723362fc4a337459715a7083664dc10c1
+Package: https://registry.npmjs.org/preact/-/preact-11.3.0.tgz
+Package integrity: sha512-wVrk8JgYg6prRFvdGssPI+ZDFNKc5sAlihtovQ/9ZiLYgqctQMGCzlXuPUeYuAO7WwjTPLhvsrD+xMrHZqdKfg==
+Bundled file: js/vendor/preact-11.3.0.mjs
+Bundled file SHA-256: 948b322c19f2fe6f0e9a8ba7f893fe5336666f2c731809f108dcefe4f8b84911
 
 The MIT License (MIT)
 
