@@ -39,6 +39,7 @@ export const test = base.extend({
       const extension = {
         id: 'a'.repeat(32), name: 'Long extension name '.repeat(20),
         version: '1.0.0', type: 'extension', enabled: true, installType: 'development',
+        homepageUrl: 'javascript:alert(1)',
         updateUrl: 'https://example.com/updates'
       }
       const initial = {

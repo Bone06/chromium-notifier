@@ -770,6 +770,10 @@ test('createExtensionUpdateUrl rejects non-HTTP update servers', () => {
 test('createExtensionUpdateUrl rejects local, private and credentialed servers', () => {
   const unsafeUrls = [
     'http://localhost/update',
+    'http://localhost./update',
+    'http://localhost../update',
+    'http://sub.localhost./update',
+    'https://*.example.com/update',
     'http://127.0.0.1/update',
     'http://2130706433/update',
     'http://[::1]/update',

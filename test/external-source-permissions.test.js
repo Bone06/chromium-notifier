@@ -25,6 +25,7 @@ test('external update sources need explicit permission and HTTP opt-in', async t
   assert.equal(getExternalSource('http://legacy.example.com/feed.xml', true)?.pattern,
     'http://legacy.example.com/*')
   assert.equal(getExternalSource('http://127.0.0.1/feed.xml', true), null)
+  assert.equal(getExternalSource('https://*.example.com/feed.xml'), null)
   assert.equal(getExternalSource('https://clients2.google.com/service/update2/crx'), null)
 
   const result = await getExtensionsInfo('150.0.0.0', {

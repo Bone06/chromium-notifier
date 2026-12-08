@@ -147,7 +147,8 @@ export const getSafeExtensionUpdateUrl = (
 ) => {
   const url = getHttpUrl(value)
   if (!url) return null
-  const hostname = url.hostname.toLowerCase()
+  const hostname = url.hostname.toLowerCase().replace(/\.+$/, '')
+  if (hostname.includes('*')) return null
   if (!allowPrivateNetwork && (
     hostname === 'localhost' || hostname.endsWith('.localhost') ||
     isPrivateIpv4(hostname) || isPrivateIpv6(hostname)

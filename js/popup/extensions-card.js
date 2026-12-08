@@ -17,6 +17,7 @@ const ExtensionRow = ({
   const downloadUrl = info
     ? getExtensionDownloadUrl(info, currentVersion)
     : null
+  const homepageUrl = getHttpUrl(extension.homepageUrl)?.href
   const installTypeLabel = getInstallTypeLabel(extension.installType)
   const toggleTitle = !canToggle
     ? extension.enabled
@@ -39,11 +40,11 @@ const ExtensionRow = ({
           title="${toggleTitle}"
           type="checkbox"
         />
-        ${extension.homepageUrl
+        ${homepageUrl
           ? html`
               <a
                 class="extension-row__name"
-                href="${extension.homepageUrl}"
+                href="${homepageUrl}"
                 rel="noopener noreferrer"
                 target="_blank"
                 title="${extension.name}"

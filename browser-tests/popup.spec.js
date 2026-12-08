@@ -120,6 +120,11 @@ test('external settings appear only when their parent tracking is active', async
   await expect(insecure).toBeChecked()
 })
 
+test('extension-controlled homepage URLs cannot become script links', async ({ page }) => {
+  await expect(page.locator('.extension-row__name')).toHaveCount(1)
+  expect(await page.locator('.extension-row__name').evaluate(node => node.tagName)).toBe('SPAN')
+})
+
 test('snapshot notice survives acknowledgment only until the popup reopens', async ({ page }) => {
   await page.getByText('Settings', { exact: true }).click()
   await page.getByRole('checkbox', { name: 'Notify about new snapshot revisions' }).check()

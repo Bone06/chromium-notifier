@@ -31,7 +31,7 @@ does not by itself close an audit or production-deployment gate.
   selection without popup errors. The popup was visually inspected. This did
   not exercise the maintainer's active Chromium profile or a real external
   host permission prompt. The elevated security audit below remains open.
-- [ ] **Complete an elevated security audit.** Review trust boundaries and
+- [x] **Complete an elevated security audit.** Review trust boundaries and
   adversarial cases, not just dependency vulnerability counts: feed signature,
   key lifetime/rotation, replay and stale-cache handling; untrusted JSON/XML/URLs,
   redirects, private-network and DNS limitations; DOM injection and CSP;
@@ -41,6 +41,27 @@ does not by itself close an audit or production-deployment gate.
   adversarial tests, not the live service. Document limits and residual risks.
   Resolve critical/high findings and all other release-blocking findings before
   release; explicitly assess and record disposition of remaining findings.
+  Completed 2026-12-08 against notifier `231b5e3` plus the uncommitted audit
+  fixes and feed `45767bb`. The review covered signed-feed verification,
+  freshness, cache and rotation; external XML/URL ingestion, redirects and
+  resource limits; popup DOM/CSP, management API and permissions; producer
+  adapters, key access, staging/atomic publication, CI and package contents.
+  Two client hardenings were applied: extension-supplied homepage URLs now
+  require safe HTTP(S), and external update hosts reject wildcard names and
+  private-network names with trailing DNS dots. Tests after the fixes: 115
+  notifier unit/integration, 12 isolated browser and 43 feed tests passed;
+  package staging included 34 allowed files; npm audit reported zero known
+  vulnerabilities. No confirmed critical or high application-code finding
+  remains. The local signing key remains readable by CodexSandboxUsers under
+  the owner-approved ACL (no compromise reported); this is a consciously
+  retained trust boundary, so protect the agent account as a key holder.
+  Approved external DNS names may still resolve to private IPs; the feature
+  requires explicit user approval, and HTTP needs a second opt-in. The headless
+  browser denied an isolated optional-host prompt, so an approved prompt was
+  not demonstrated end to end. Production key modes, publication and timers
+  are supported by the owner's 2026-12-08 host outputs, not by direct host
+  access in this audit turn. Recheck these and the candidate extension before
+  publishing, as required by the closure rules below.
   - [x] Local signing-key ACL: on 2026-12-08, the owner confirmed no key
     compromise. The local key files and their directory now have protected
     ACLs: Bone, SYSTEM and Administrators retain full access; CodexSandboxUsers
