@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import test from 'node:test'
-import { getAllowedExtensionUpdateEndpoint } from '../js/extension-updates.js'
 
 import {
   fetchExtensionInfo,
@@ -19,23 +18,6 @@ const fetchLocalExtensionsInfo = (extensions, prodversion, options = {}) =>
     ...options,
     allowPrivateNetwork: true
   })
-
-test('production update requests are confined to the official HTTPS endpoint', async () => {
-  const official = 'https://clients2.google.com/service/update2/crx'
-  assert.equal(getAllowedExtensionUpdateEndpoint(official)?.href, official)
-  for (const endpoint of [
-    'https://example.com/updates',
-    'http://clients2.google.com/service/update2/crx',
-    'https://clients2.google.com:8443/service/update2/crx',
-    'https://clients2.google.com/other'
-  ]) {
-    assert.equal(getAllowedExtensionUpdateEndpoint(endpoint), null)
-    await assert.rejects(
-      fetchExtensionInfo(endpoint, ['tracked-extension'], '120.0.0.0'),
-      /unsupported update endpoint/
-    )
-  }
-})
 
 const startServer = async () => {
   const requests = []

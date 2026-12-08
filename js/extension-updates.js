@@ -155,17 +155,6 @@ export const getSafeExtensionUpdateUrl = (
   return url
 }
 
-export const getAllowedExtensionUpdateEndpoint = (value, { allowPrivateNetwork = false } = {}) => {
-  const url = getHttpUrl(value)
-  if (!url) return null
-
-  // The explicit override is used only by the local HTTP integration fixtures.
-  if (allowPrivateNetwork && url.hostname === '127.0.0.1') return url
-  if (url.origin === 'https://clients2.google.com' &&
-      url.pathname === '/service/update2/crx') return url
-  return null
-}
-
 export const createExtensionUpdateUrl = (
   updateUrl,
   ids,

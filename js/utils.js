@@ -4,7 +4,6 @@ import {
   CURRENT_SCHEMA_VERSION,
   extractChromiumVersion,
   filterRelevantExtensions,
-  getAllowedExtensionUpdateEndpoint,
   getChromiumVersionFromUserAgentData,
   getSafeExtensionUpdateUrl,
   mapPlatformToArch,
@@ -153,9 +152,7 @@ export const fetchExtensionInfo = async (
   requestOptions = {}
 ) => {
   const { allowPrivateNetwork = false, ...fetchOptions } = requestOptions
-  const endpoint = getAllowedExtensionUpdateEndpoint(updateUrl, { allowPrivateNetwork })
-  if (!endpoint) throw new Error('Invalid extension update URL: unsupported update endpoint')
-  const url = createExtensionUpdateUrl(endpoint, ids, prodversion, {
+  const url = createExtensionUpdateUrl(updateUrl, ids, prodversion, {
     allowPrivateNetwork
   })
   const apps = parseUpdateManifest(await fetchText(url, {}, {
@@ -212,9 +209,6 @@ export const fetchExtensionsInfo = async (
   const preparationErrors = []
   const serverJobs = updateUrls.map(updateUrl => {
     try {
-      if (!getAllowedExtensionUpdateEndpoint(updateUrl, { allowPrivateNetwork })) {
-        throw new Error('Invalid extension update URL: unsupported update endpoint')
-      }
       return {
         batches: createExtensionUpdateBatches(updateUrl, jobs[updateUrl], prodversion, maxUrlLength, { allowPrivateNetwork }),
         updateUrl

@@ -55,10 +55,9 @@ management where Chromium permits it.
 - cached data and per-source stale/error reporting;
 - conditional ETag feed requests to avoid downloading unchanged metadata.
 
-Extension update checks use the official Chrome Web Store HTTPS endpoint.
-Extensions with other update servers can still be managed from the popup and
-are listed without notifier update information. The extension requests host
-access for the Chrome Web Store update service and Chromatic Feed.
+Tracking arbitrary extension update servers requires the broad HTTP/HTTPS host
+permissions declared in `manifest.json`. This is an intentional compatibility
+trade-off and must be reviewed before distribution.
 
 ## Installation
 
