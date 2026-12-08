@@ -4,7 +4,23 @@ import { getDefaultBadgeColors } from '../badge.js'
 let snapshotSettingRequest = 0
 let selectionRequest = 0
 
-export const changeBoolSetting = ({ target: { checked, name } }) => {
+export const changeBoolSetting = ({ target }) => {
+  const { checked, name } = target
+  if (checked && (name === 'trackExternalExtensionUpdates' || name === 'allowInsecureExtensionUpdates')) {
+    new Promise(resolve => chrome.storage.local.get(resolve)).then(config => {
+      const allowed = config.extensionsTrack === true &&
+        (name !== 'allowInsecureExtensionUpdates' || config.trackExternalExtensionUpdates === true)
+      if (!allowed) {
+        target.checked = false
+        return
+      }
+      return chrome.storage.local.set({ [name]: true })
+    }).catch(error => {
+      target.checked = false
+      console.error(error)
+    })
+    return
+  }
   const request = name === 'notifySnapshotRevisions' ? ++snapshotSettingRequest : null
   if (name === 'useCustomColors') {
     chrome.storage.local.set(

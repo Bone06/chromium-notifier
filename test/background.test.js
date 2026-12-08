@@ -61,6 +61,7 @@ test('background registers listeners, deduplicates checks and isolates extension
     alarm: createEvent(),
     installed: createEvent(),
     message: createEvent(),
+    permissionsRemoved: createEvent(),
     startup: createEvent(),
     storage: createEvent()
   }
@@ -113,7 +114,8 @@ test('background registers listeners, deduplicates checks and isolates extension
   }
   globalThis.chrome = {
     permissions: {
-      contains: async ({ origins }) => origins[0] === 'https://example.com/*'
+      contains: async ({ origins }) => origins[0] === 'https://example.com/*',
+      onRemoved: events.permissionsRemoved
     },
     action: {
       setBadgeBackgroundColor: value => actionCalls.push(['color', value]),
@@ -225,6 +227,7 @@ test('background registers listeners, deduplicates checks and isolates extension
     updateUrl: 'file:///invalid-update.xml'
   }]
   store.trackExternalExtensionUpdates = true
+  store.approvedExternalOrigins = ['https://example.com']
   const secondFeed = createBuildFeed('150.0.0.2')
   Object.assign(secondFeed.builds[0], { channel: 'snapshot', revision: '2' })
   let externalRequests = 0
@@ -255,6 +258,9 @@ test('background registers listeners, deduplicates checks and isolates extension
   assert.equal(store.extensionsGeneralError, null)
   assert.deepEqual(store.snapshotRevisionsSeen, { 'hibbiki-win64': '1' })
   assert.deepEqual(store.extensionsErrors, [])
+  await events.permissionsRemoved.listeners[0]({ origins: ['https://example.com/*'] })
+  assert.deepEqual(store.approvedExternalOrigins, [])
+  assert.equal(store.extensionsInfo.some(info => info.id === 'external'), false)
 
   extensions = []
   const fetchesBeforeNotModified = fetchCalls
@@ -322,6 +328,7 @@ test('background registers listeners, deduplicates checks and isolates extension
   }
 
   const cachedVersion = store.versions.win64[0].version
+  const errorsBeforeTransientFailure = loggedErrors.length
   fetchImplementation = async () => { throw new TypeError('Failed to fetch') }
   const failedResponse = new Promise(resolve => {
     events.message.listeners[0]({ type: 'check-now' }, {}, resolve)
@@ -329,6 +336,7 @@ test('background registers listeners, deduplicates checks and isolates extension
   assert.deepEqual(await failedResponse, { ok: true })
   assert.equal(store.woolyssError, 'Failed to fetch')
   assert.equal(store.versions.win64[0].version, cachedVersion)
+  assert.equal(loggedErrors.length, errorsBeforeTransientFailure)
   assert.deepEqual(
     alarmCreations.filter(({ name }) => name === 'feed-recovery'),
     [{ name: 'feed-recovery', info: { delayInMinutes: 1 } }]

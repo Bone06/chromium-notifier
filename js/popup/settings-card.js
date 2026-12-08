@@ -124,12 +124,11 @@ export const Settings = ({
         </label>
       </p>
 
-      <p style="margin: 1rem 0;">
+      ${extensionsTrack && html`<p style="margin: 1rem 0;">
         <label class="checkbox-setting">
           <input
             aria-describedby="external-update-warning"
             checked="${trackExternalExtensionUpdates === true}"
-            disabled="${!extensionsTrack}"
             name="trackExternalExtensionUpdates"
             onChange="${changeBoolSetting}"
             type="checkbox"
@@ -139,27 +138,27 @@ export const Settings = ({
         <small id="external-update-warning" class="selected-build-details">
           Only approved sources are contacted. Grant access to each trusted server below.
         </small>
-      </p>
+      </p>`}
 
-      ${trackExternalExtensionUpdates && [...new Map(extensions.map(({ updateUrl }) => {
+      ${extensionsTrack && trackExternalExtensionUpdates && [...new Map(extensions.map(({ updateUrl }) => {
         const source = getExternalSource(updateUrl, true)
         return [source?.origin, source]
-      }).filter(([origin]) => origin)).values()].map(source => html`
+      }).filter(([origin]) => origin)).values()].filter(source =>
+        !source.insecure || allowInsecureExtensionUpdates
+      ).map(source => html`
         <p class="external-source-setting" key="${source.origin}">
           <span>${source.origin}${source.insecure ? ' (HTTP)' : ''}</span>
           <button
-            disabled="${source.insecure && !allowInsecureExtensionUpdates}"
             onClick="${() => onExternalSourcePermission(source)}"
             type="button"
           >${externalGrants[source.origin] ? 'Revoke access' : 'Allow access'}</button>
         </p>
       `)}
 
-      <p style="margin: 1rem 0;">
+      ${extensionsTrack && trackExternalExtensionUpdates && html`<p style="margin: 1rem 0;">
         <label class="checkbox-setting">
           <input
             checked="${allowInsecureExtensionUpdates === true}"
-            disabled="${!extensionsTrack || !trackExternalExtensionUpdates}"
             name="allowInsecureExtensionUpdates"
             onChange="${changeBoolSetting}"
             type="checkbox"
@@ -170,7 +169,7 @@ export const Settings = ({
           HTTP sends update requests without encryption. Network observers can read or alter responses.
           Enable only for sources you trust; this may also reach private networks through DNS.
         </small>
-      </p>
+      </p>`}
 
       <label class="theme-setting">
         <p>Theme</p>

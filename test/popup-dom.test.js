@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseHTML } from 'linkedom'
+import { changeBoolSetting } from '../js/popup/settings-events.js'
 
 const flush = () => new Promise(resolve => setImmediate(resolve))
 
@@ -208,20 +209,30 @@ test('popup renders the tracked build and handles refresh and theme changes', as
   assert.equal(app.querySelector('.revision-update-label'), null)
 
   const track = app.querySelector('input[name="extensionsTrack"]')
-  const externalTrack = app.querySelector('input[name="trackExternalExtensionUpdates"]')
-  assert.equal(Boolean(externalTrack.checked), false)
-  assert.equal(externalTrack.hasAttribute('disabled'), true)
+  assert.equal(app.querySelector('input[name="trackExternalExtensionUpdates"]'), null)
   track.checked = true
   track.dispatchEvent(new window.Event('change', { bubbles: true }))
   assert.equal(store.extensionsTrack, true)
   await flush()
-  assert.equal(externalTrack.hasAttribute('disabled'), false)
+  const externalTrack = app.querySelector('input[name="trackExternalExtensionUpdates"]')
+  assert.equal(Boolean(externalTrack.checked), false)
   externalTrack.checked = true
   externalTrack.dispatchEvent(new window.Event('change', { bubbles: true }))
+  await flush()
   assert.equal(store.trackExternalExtensionUpdates, true)
   track.checked = false
   track.dispatchEvent(new window.Event('change', { bubbles: true }))
   await flush()
   await flush()
   assert.equal(store.extensionsTrack, false)
+  const forgedExternal = { checked: true, name: 'trackExternalExtensionUpdates' }
+  changeBoolSetting({ target: forgedExternal })
+  await flush()
+  assert.equal(forgedExternal.checked, false)
+  assert.equal(store.trackExternalExtensionUpdates, true)
+  const forgedHttp = { checked: true, name: 'allowInsecureExtensionUpdates' }
+  changeBoolSetting({ target: forgedHttp })
+  await flush()
+  assert.equal(forgedHttp.checked, false)
+  assert.equal(store.allowInsecureExtensionUpdates, undefined)
 })

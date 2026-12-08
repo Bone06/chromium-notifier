@@ -21,8 +21,12 @@ export const getUpdatePresentation = (config = {}, { snapshotNotice = null } = {
   const snapshotRevisionUpdate = Boolean(nextNotice)
   const hasStaleBuildSource = current?.source?.stale === true
   const extensionsInfo = (config.extensionsInfo ?? []).filter(({ updateUrl }) =>
-    isStoreUpdateEndpoint(updateUrl) || (config.trackExternalExtensionUpdates === true &&
-      getExternalSource(updateUrl, config.allowInsecureExtensionUpdates === true))
+    isStoreUpdateEndpoint(updateUrl) || (config.extensionsTrack === true &&
+      config.trackExternalExtensionUpdates === true &&
+      Array.isArray(config.approvedExternalOrigins) &&
+      config.approvedExternalOrigins.includes(
+        getExternalSource(updateUrl, config.allowInsecureExtensionUpdates === true)?.origin
+      ))
   )
   const badgeStatus = getBadgeStatus({
     ...config,

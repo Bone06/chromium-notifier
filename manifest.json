@@ -31,7 +31,7 @@
   "minimum_chrome_version": "109",
   "name": "Chromium Update Notifications",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJtEYt41LBdpbk4ARJIc/tOe3g6cY6LQrCI/zvCDeohK+DRD3zsiJhpViFvi3eeM3TpfSGxMNGXdYsT+UcrSlSpkFlvrDhWqi1c65LrJGbCHp3Ib28Jyezdkv3D8sN9dr6l9R1iJU+pX3u50u9/FhanTNyTswsBWjUS+GeMcaA5ku9uzhULCJeOVC/gUfODYfHyKVtUuehkz+TtihxVmCr72/rNuCX8GbhC0ZyB2nHJcKfiq1m++2n1aSOVVkAn2SjK1fZcEzqcKobwFV8AUQnuv+YR246BxlNLrHy22+eClKzj++EylmJEg60bNogOe0zZqCibMmI9OO3GzMkcSUQIDAQAB",
-  "permissions": ["alarms", "management", "permissions", "storage"],
+  "permissions": ["alarms", "management", "storage"],
   "host_permissions": ["https://bone06.ddns.net/*", "https://clients2.google.com/*"],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
   "update_url": "https://raw.githubusercontent.com/Bone06/chromium-notifier/master/gupdate.xml",

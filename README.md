@@ -61,7 +61,8 @@ management where Chromium permits it.
 With extension update tracking enabled, the notifier checks the Chrome Web Store
 by default. **Track updates from external sources** is off by default and lets
 the notifier contact update servers specified by installed extensions. Each
-external server also requires a separate host permission granted in Settings.
+external server requires explicit approval in Settings; optional hosts also
+require a browser host permission.
 Only HTTPS is allowed by default. Insecure HTTP requires its own opt-in and
 host permission; HTTP requests and responses are unencrypted. The manifest
 keeps permanent access only to the signed feed and Chrome Web Store hosts.

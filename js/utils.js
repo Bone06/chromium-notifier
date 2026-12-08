@@ -332,15 +332,20 @@ export const getConfig = async () => {
 }
 
 export const getExtensionsInfo = async (currentVersion, {
+  extensionsTrack = false,
   trackExternalExtensionUpdates = false,
-  allowInsecureExtensionUpdates = false
+  allowInsecureExtensionUpdates = false,
+  approvedExternalOrigins = []
 } = {}) => {
   const installed = await getInstalledExtensions()
   const checks = await Promise.all(installed.map(async extension => {
     if (isStoreUpdateEndpoint(extension.updateUrl)) return true
-    if (!trackExternalExtensionUpdates) return false
+    if (!extensionsTrack || !trackExternalExtensionUpdates) return false
     const source = getExternalSource(extension.updateUrl, allowInsecureExtensionUpdates)
-    return source ? hasExternalSourcePermission(source) : false
+    return source && Array.isArray(approvedExternalOrigins) &&
+      approvedExternalOrigins.includes(source.origin)
+      ? hasExternalSourcePermission(source)
+      : false
   }))
   const extensions = installed.filter((_, index) => checks[index])
 

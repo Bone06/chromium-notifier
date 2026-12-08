@@ -17,6 +17,8 @@ import {
   validateBuildSourcesFeed
 } from './core.js'
 import { getUpdatePresentation } from './presentation.js'
+import { getExternalSource } from './external-source-permissions.js'
+import { isStoreUpdateEndpoint } from './extension-updates.js'
 import { isTrustedFeedKey, verifySignedBuildFeed } from './feed-signature.js'
 
 const ALARM_NAME = 'main'
@@ -189,7 +191,11 @@ const update = async (...args) => {
     }
     feedSucceeded = true
   } catch (error) {
-    console.error(error)
+    if (buildFeedResult.status === 'rejected' && isTransientNetworkError(buildFeedResult.reason)) {
+      console.warn('Chromatic Feed temporarily unavailable; scheduling recovery.', error)
+    } else {
+      console.error(error)
+    }
     newState = getBuildFeedErrorState(config, error, now)
     transientFeedFailure = buildFeedResult.status === 'rejected' &&
       isTransientNetworkError(buildFeedResult.reason)
@@ -275,6 +281,26 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   }
   return badgeTask
 })
+
+chrome.permissions?.onRemoved?.addListener(({ origins = [] }) =>
+  runBackgroundTask('External permission removal', (async () => {
+    const revoked = new Set(origins)
+    const config = await getStoredConfig()
+    const approved = Array.isArray(config.approvedExternalOrigins)
+      ? config.approvedExternalOrigins : []
+    const retained = approved.filter(origin =>
+      !revoked.has(getExternalSource(origin, true)?.pattern))
+    if (retained.length === approved.length) return
+    const keep = ({ updateUrl }) => isStoreUpdateEndpoint(updateUrl) ||
+      retained.includes(getExternalSource(updateUrl, true)?.origin)
+    await chrome.storage.local.set({
+      approvedExternalOrigins: retained,
+      extensionsInfo: (config.extensionsInfo ?? []).filter(keep),
+      extensionsErrors: (config.extensionsErrors ?? []).filter(keep),
+      extensionsUpdateSummary: {}
+    })
+  })())
+)
 
 chrome.alarms.onAlarm.addListener(alarm => {
   if (alarm.name === ALARM_NAME || alarm.name === RECOVERY_ALARM_NAME) {

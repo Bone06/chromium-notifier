@@ -51,6 +51,8 @@ test('shared presentation keeps update priority and limits source warnings to th
   assert.equal(getUpdatePresentation(config).badgeStatus, 'chromium')
   assert.deepEqual(getUpdatePresentation(config).extensionsInfo, [])
   config.trackExternalExtensionUpdates = true
+  assert.deepEqual(getUpdatePresentation(config).extensionsInfo, [])
+  config.approvedExternalOrigins = ['https://example.com']
   const state = getUpdatePresentation(config)
   assert.equal(state.badgeStatus, 'both')
   assert.equal(state.hasStaleBuildSource, false)

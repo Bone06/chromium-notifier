@@ -11,6 +11,7 @@ import { Settings } from './popup/settings-card.js'
 
 class App extends Component {
   mounted = false
+  extensionsRefreshRequest = 0
 
   state = {
     checking: false,
@@ -58,36 +59,58 @@ class App extends Component {
   }
 
   refreshExtensions = async () => {
+    const request = ++this.extensionsRefreshRequest
     const extensions = await getInstalledExtensions()
+    const { approvedExternalOrigins = [] } = await new Promise(resolve => chrome.storage.local.get(resolve))
     const sources = [...new Map(extensions.map(({ updateUrl }) => {
       const source = getExternalSource(updateUrl, true)
       return [source?.origin, source]
     }).filter(([origin]) => origin)).values()]
     const externalGrants = Object.fromEntries(await Promise.all(sources.map(async source =>
-      [source.origin, await hasExternalSourcePermission(source)]
+      [source.origin, Array.isArray(approvedExternalOrigins) &&
+        approvedExternalOrigins.includes(source.origin) &&
+        await hasExternalSourcePermission(source)]
     )))
-    this.setState({ extensions, externalGrants })
+    if (this.mounted && request === this.extensionsRefreshRequest) {
+      this.setState({ extensions, externalGrants })
+    }
   }
 
   onExternalSourcePermission = async source => {
     try {
+      if (this.state.extensionsTrack !== true || this.state.trackExternalExtensionUpdates !== true ||
+        (source.insecure && this.state.allowInsecureExtensionUpdates !== true)) return
       const granted = this.state.externalGrants[source.origin] === true
       if (granted) {
-        await chrome.permissions.remove({ origins: [source.pattern] })
         const config = await getConfig()
         await chrome.storage.local.set({
+          approvedExternalOrigins: (config.approvedExternalOrigins ?? []).filter(origin =>
+            origin !== source.origin),
           extensionsInfo: (config.extensionsInfo ?? []).filter(({ updateUrl }) =>
             getExternalSource(updateUrl, true)?.origin !== source.origin),
           extensionsErrors: (config.extensionsErrors ?? []).filter(({ updateUrl }) =>
-            getExternalSource(updateUrl, true)?.origin !== source.origin)
+            getExternalSource(updateUrl, true)?.origin !== source.origin),
+          extensionsUpdateSummary: {}
         })
+        if (!['https://bone06.ddns.net/*', 'https://clients2.google.com/*'].includes(source.pattern)) {
+          await chrome.permissions.remove({ origins: [source.pattern] })
+        }
       } else {
         const approved = await chrome.permissions.request({ origins: [source.pattern] })
-        if (approved) this.onCheckNow()
+        if (approved) {
+          const { approvedExternalOrigins = [] } = await new Promise(resolve => chrome.storage.local.get(resolve))
+          await chrome.storage.local.set({
+            approvedExternalOrigins: [...new Set([
+              ...(Array.isArray(approvedExternalOrigins) ? approvedExternalOrigins : []), source.origin
+            ])]
+          })
+          this.onCheckNow()
+        }
       }
-      await this.refreshExtensions()
     } catch (error) {
       console.error(error)
+    } finally {
+      await this.refreshExtensions().catch(error => console.error(error))
     }
   }
 
@@ -148,7 +171,10 @@ class App extends Component {
         (acc, key) => ({ ...acc, [key]: changes[key].newValue }),
         {}
       ),
-      () => this.refreshSnapshotNotice(this.state)
+      () => {
+        this.refreshSnapshotNotice(this.state)
+        if (changes.approvedExternalOrigins) this.onManagementChange()
+      }
     )
   }
 
@@ -176,6 +202,8 @@ class App extends Component {
     chrome.management.onEnabled.addListener(this.onManagementChange)
     chrome.management.onInstalled.addListener(this.onManagementChange)
     chrome.management.onUninstalled.addListener(this.onManagementChange)
+    chrome.permissions?.onAdded?.addListener(this.onManagementChange)
+    chrome.permissions?.onRemoved?.addListener(this.onManagementChange)
 
     const config = await getConfig()
     if (this.mounted) {
@@ -186,11 +214,14 @@ class App extends Component {
 
   componentWillUnmount () {
     this.mounted = false
+    this.extensionsRefreshRequest += 1
     chrome.storage.onChanged.removeListener(this.onStorageChanges)
     chrome.management.onDisabled.removeListener(this.onManagementChange)
     chrome.management.onEnabled.removeListener(this.onManagementChange)
     chrome.management.onInstalled.removeListener(this.onManagementChange)
     chrome.management.onUninstalled.removeListener(this.onManagementChange)
+    chrome.permissions?.onAdded?.removeListener(this.onManagementChange)
+    chrome.permissions?.onRemoved?.removeListener(this.onManagementChange)
   }
 
   render (
@@ -229,9 +260,14 @@ class App extends Component {
     const { current, extensionsInfo, selectionStatus, snapshotRevisionUpdate, versionStatus } = getUpdatePresentation(
       this.state, { snapshotNotice: this.state.snapshotNotice }
     )
-    const visibleExtensionErrors = trackExternalExtensionUpdates === true
-      ? extensionsErrors
-      : (extensionsErrors ?? []).filter(({ updateUrl }) => isStoreUpdateEndpoint(updateUrl))
+    const visibleExtensionErrors = (extensionsErrors ?? []).filter(({ updateUrl }) =>
+      isStoreUpdateEndpoint(updateUrl) || (extensionsTrack === true &&
+        trackExternalExtensionUpdates === true &&
+        Array.isArray(this.state.approvedExternalOrigins) &&
+        this.state.approvedExternalOrigins.includes(
+          getExternalSource(updateUrl, this.state.allowInsecureExtensionUpdates === true)?.origin
+        ))
+    )
 
     return html`
       <main class="popup">
@@ -266,7 +302,7 @@ class App extends Component {
               extensionsErrors="${visibleExtensionErrors}"
               extensionsGeneralError="${extensionsGeneralError}"
               extensionsInfo="${extensionsInfo}"
-              extensionsUpdateSummary="${trackExternalExtensionUpdates === true ? extensionsUpdateSummary : {}}"
+              extensionsUpdateSummary="${extensionsTrack === true && trackExternalExtensionUpdates === true ? extensionsUpdateSummary : {}}"
               managementError="${managementError}"
               onRemoveExtension="${this.onRemoveExtension}"
               onToggleExtension="${this.onToggleExtension}"

@@ -68,6 +68,15 @@ test('manifest pins the final extension id', async () => {
   assert.equal(manifest.version_name, '4.2.0')
 })
 
+test('manifest declares only supported API permissions and optional external hosts', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../manifest.json', import.meta.url), 'utf8'))
+  assert.deepEqual(manifest.permissions, ['alarms', 'management', 'storage'])
+  assert.deepEqual(manifest.host_permissions, [
+    'https://bone06.ddns.net/*', 'https://clients2.google.com/*'
+  ])
+  assert.deepEqual(manifest.optional_host_permissions, ['https://*/*', 'http://*/*'])
+})
+
 test('gupdate publishes the current release', async () => {
   const text = await readFile(new URL('../gupdate.xml', import.meta.url), 'utf8')
   const [{ app, updatecheck }] = parseUpdateManifest(text)
