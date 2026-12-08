@@ -33,18 +33,23 @@ class App extends Component {
         console.error(chrome.runtime.lastError)
       }
 
-      const config = await getConfig()
-      const updateAvailable =
-        response?.ok &&
-        getUpdatePresentation(config).versionStatus === 'update-available'
-
-      if (this.mounted) {
-        this.setState(({ chromiumOpenRequest }) => ({
-          checking: false,
-          chromiumOpenRequest: updateAvailable
-            ? chromiumOpenRequest + 1
-            : chromiumOpenRequest
-        }))
+      let updateAvailable = false
+      try {
+        if (response?.ok && this.mounted) {
+          const config = await getConfig()
+          updateAvailable = getUpdatePresentation(config).versionStatus === 'update-available'
+        }
+      } catch (error) {
+        console.error(error)
+      } finally {
+        if (this.mounted) {
+          this.setState(({ chromiumOpenRequest }) => ({
+            checking: false,
+            chromiumOpenRequest: updateAvailable
+              ? chromiumOpenRequest + 1
+              : chromiumOpenRequest
+          }))
+        }
       }
     })
   }

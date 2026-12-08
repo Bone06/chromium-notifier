@@ -98,7 +98,7 @@ test('popup keeps check history visible outside the collapsible details', async 
 
 test('manual update checks open Chromium details when an update is available', async () => {
   const source = await readPopupSource()
-  assert.match(source, /response\?\.ok &&\s*getUpdatePresentation\(config\)\.versionStatus/)
+  assert.match(source, /if \(response\?\.ok && this\.mounted\)/)
   assert.match(source, /chromiumOpenRequest \+ 1/)
   assert.match(source, /key="\$\{chromiumOpenRequest\}"/)
 })

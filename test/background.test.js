@@ -186,8 +186,12 @@ test('background registers listeners, deduplicates checks and isolates extension
     pendingFetches[0].url,
     'https://bone06.ddns.net/chromium/versions.json'
   )
+  // Tracking is enabled while the first feed is still in flight.
+  store.notifySnapshotRevisions = true
+  const firstFeed = createBuildFeed('150.0.0.1')
+  firstFeed.builds[0].channel = 'snapshot'
   pendingFetches[0].resolve(new Response(
-    JSON.stringify(createBuildFeed('150.0.0.1')),
+    JSON.stringify(firstFeed),
     { headers: { etag: '"feed-1"' } }
   ))
   await new Promise(resolve => setImmediate(resolve))
@@ -204,18 +208,24 @@ test('background registers listeners, deduplicates checks and isolates extension
   assert.equal(store.versions.win64[0].version, '150.0.0.1')
   assert.equal(store.buildFeedEtag, '"feed-1"')
   assert.equal(store.buildFeedKeyId, 'feed-2026-02')
+  assert.deepEqual(store.snapshotRevisionsSeen, { 'hibbiki-win64': '1' })
+  assert.deepEqual(storageWrites.find(write => write.versions)?.snapshotRevisionsSeen, {
+    'hibbiki-win64': '1'
+  })
 
   extensions = [{
     id: 'broken',
     type: 'extension',
     updateUrl: 'file:///invalid-update.xml'
   }]
+  const secondFeed = createBuildFeed('150.0.0.2')
+  Object.assign(secondFeed.builds[0], { channel: 'snapshot', revision: '2' })
   fetchImplementation = async url => String(url).endsWith('.sig')
     ? new Response(JSON.stringify({
           algorithm: 'ECDSA-P256-SHA256', keyId: 'feed-2026-02',
           schemaVersion: 1, signature: 'A'.repeat(86)
         }))
-    : new Response(JSON.stringify(createBuildFeed('150.0.0.2')), {
+    : new Response(JSON.stringify(secondFeed), {
         headers: { etag: '"feed-2"' }
       })
   const isolatedResponse = new Promise(resolve => {
@@ -226,6 +236,7 @@ test('background registers listeners, deduplicates checks and isolates extension
   assert.equal(store.buildFeedEtag, '"feed-2"')
   assert.equal(store.buildFeedKeyId, 'feed-2026-02')
   assert.equal(store.extensionsGeneralError, null)
+  assert.deepEqual(store.snapshotRevisionsSeen, { 'hibbiki-win64': '1' })
   assert.match(store.extensionsErrors[0].message, /Invalid extension update URL/)
 
   extensions = []
@@ -244,6 +255,7 @@ test('background registers listeners, deduplicates checks and isolates extension
   assert.equal(store.versions.win64[0].version, '150.0.0.2')
   assert.equal(store.buildFeedKeyId, 'feed-2026-02')
   assert.equal(store.woolyssError, null)
+  assert.equal(store.snapshotRevisionsSeen['hibbiki-win64'], '1')
 
   const lastSuccessfulCheck = store.lastSuccessAt
   store.buildFeedKeyId = 'retired-key'

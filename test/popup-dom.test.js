@@ -128,6 +128,25 @@ test('popup renders the tracked build and handles refresh and theme changes', as
   assert.equal(app.querySelector('button.check-now').getAttribute('aria-busy'), 'false')
   assert.match(app.textContent, /Check now/)
 
+  const getPlatformInfo = chrome.runtime.getPlatformInfo
+  const originalError = console.error
+  const reportedErrors = []
+  const readError = new Error('Platform information unavailable')
+  try {
+    chrome.runtime.getPlatformInfo = () => { throw readError }
+    console.error = error => reportedErrors.push(error)
+    checkButton.dispatchEvent(new window.Event('click', { bubbles: true, cancelable: true }))
+    await flush()
+    assert.equal(checkButton.getAttribute('aria-busy'), 'true')
+    await respondToCheck({ ok: true })
+    await flush()
+    assert.equal(checkButton.getAttribute('aria-busy'), 'false')
+    assert.deepEqual(reportedErrors, [readError])
+  } finally {
+    chrome.runtime.getPlatformInfo = getPlatformInfo
+    console.error = originalError
+  }
+
   const themeSelect = app.querySelector('.theme-setting select')
   const accentSelect = app.querySelector('.accent-setting select')
   assert.equal(accentSelect.value, 'blue')

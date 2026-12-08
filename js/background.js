@@ -1,5 +1,6 @@
 import {
   getConfig,
+  getStoredConfig,
   getExtensionsInfo,
   fetchText,
   fetchTextResponse,
@@ -11,6 +12,7 @@ import {
   getBuildFeedErrorState,
   getBuildFeedSuccessState,
   assertBuildFeedFreshness,
+  mapPlatformToArch,
   isBuildFeedRollback,
   validateBuildSourcesFeed
 } from './core.js'
@@ -146,7 +148,7 @@ const update = async (...args) => {
 
   const buildFeedJob = fetchBuildFeed(config)
 
-  const { uaFullVersion } = await getUserAgentData()
+  const { arch, os, uaFullVersion } = await getUserAgentData()
   const extensionJob = extensionsTrack
     ? getExtensionsInfo(uaFullVersion)
     : Promise.resolve(null)
@@ -201,6 +203,21 @@ const update = async (...args) => {
     newState.extensionsGeneralError = message
   }
 
+  if (feedSucceeded) {
+    // Re-read selection and preferences after the network requests finish.
+    const stored = await getStoredConfig()
+    const { notifySnapshotRevisions, snapshotRevisionsSeen = {}, tag } = stored
+    const platform = stored.arch || mapPlatformToArch({ arch, os })
+    const builds = newState.versions[platform]
+    const selected = Array.isArray(builds) ? builds.find(build => build.tag === tag) : undefined
+    if (notifySnapshotRevisions && selected?.channel === 'snapshot' &&
+        selected.revision && !snapshotRevisionsSeen?.[selected.id]) {
+      newState.snapshotRevisionsSeen = {
+        ...snapshotRevisionsSeen,
+        [selected.id]: selected.revision
+      }
+    }
+  }
   await chrome.storage.local.set(newState)
   if (feedSucceeded) await setRecoveryAlarm(false)
   else if (transientFeedFailure && !isRecoveryCheck) {
