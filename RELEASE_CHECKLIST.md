@@ -4,7 +4,7 @@ These gates are mandatory for the next release after 4.1.0. They are additional
 to existing signing-key, snapshot-history and packaging checks. A green CI run
 does not by itself close an audit or production-deployment gate.
 
-## Open blockers (updated 2026-10-27)
+## Release gates (updated 2026-12-08)
 
 - [ ] **Repeat the full audit after the structural refactor.** Review both
   projects at recorded candidate commit hashes, including shared presentation,
@@ -30,15 +30,19 @@ does not by itself close an audit or production-deployment gate.
     deployment verification.
   - [ ] Harden external-source permissions and make insecure HTTP a separate
     explicit opt-in. Recheck the affected paths and record the residual DNS risk.
-- [ ] **Deploy the audited Chromatic Feed changes to production.** The audit
-  fixes were pushed as `8e27422` but have not been deployed. Deploy the final
-  audited feed candidate through staging with a rollback path, preserving the
-  active signer unless a separately agreed rotation is required. Verify Node
-  runtime/tests, permissions, generation/publication, external HTTPS feed and
-  detached signature, signature verification, ETag/304, source-aware health,
-  timers and a successful scheduled publication/health cycle. Verify the
-  released client and new notifier candidate against the published feed and
-  record the deployed commit and evidence before closing this gate.
+- [x] **Deploy the audited Chromatic Feed changes to production.** Commit
+  `45767bb` was staged from a SHA-256-verified archive on 2026-12-08. All 43
+  staged tests passed under Node.js 26 LTS; the old application was retained
+  at `/opt/chromium-build-sources.rollback-before-45767bb98710764ca41d8b06789a524c1d2d5740`.
+  The existing `feed-2026-02` signer was preserved, with the production key
+  owned by `chromium-feed` in a `0700` directory and mode `0600`. Manual
+  publisher and health runs succeeded at 18:54 CET. Scheduled runs succeeded
+  at 19:04 and 19:10 CET, and both timers remained active with future events.
+  The public HTTPS feed and detached signature returned 200; the current
+  notifier candidate verified the signature and freshness, and the released
+  `v4.1.0` source verified the same signed v1 feed. The scheduled publication
+  contained 16 builds, 16 SHA-256 checksums, and no stale sources. ETag
+  conditional GET returned 304. The rollback directory remains available.
   - [x] **Production runs Node.js 26 LTS.** On 2026-12-08 at 11:24:40 CET,
     the host installed NodeSource ARM64 package `26.14.0-1nodesource1`.
     `/usr/bin/node` reports `v26.14.0` LTS (Lithium). The health unit uses
