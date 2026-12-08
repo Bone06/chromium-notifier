@@ -409,6 +409,12 @@ details[open] > summary::before {
   font-size: smaller;
   margin: 1em 0 0;
 }
+.chromium-status .chromium-download__checksum {
+  color: var(--muted-text);
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
 .chromium-status .details-content a {
   text-decoration: underline;
   text-underline-offset: 2px;

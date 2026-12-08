@@ -26,7 +26,11 @@ test('popup renders the tracked build and handles refresh and theme changes', as
         channel: 'stable',
         displayName: 'Hibbiki – Stable',
         id: 'hibbiki-win64',
-        links: [{ label: 'Archive', url: 'https://example.com/chrome.7z' }],
+        links: [{
+          label: 'Archive',
+          sha256: 'a'.repeat(64),
+          url: 'https://example.com/chrome.7z'
+        }],
         releaseUrl: 'https://example.com/release',
         revision: '123',
         source: { name: 'Hibbiki/chromium-win64' },
@@ -115,6 +119,7 @@ test('popup renders the tracked build and handles refresh and theme changes', as
   assert.match(app.textContent, /Hibbiki\/chromium-win64/)
   assert.match(app.textContent, /Revision: 123/)
   assert.equal(app.querySelector('a[href="https://example.com/chrome.7z"]')?.textContent, 'Archive')
+  assert.equal(app.querySelector('.chromium-download__checksum code')?.textContent, 'a'.repeat(64))
 
   const checkButton = app.querySelector('button.check-now')
   assert.equal(checkButton.closest('summary'), null)

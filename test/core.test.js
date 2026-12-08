@@ -279,6 +279,19 @@ test('validateBuildSourcesFeed normalizes the versioned source feed', () => {
   assert.equal(result.versions.win64[0].timestamp, 1784289600)
 })
 
+test('validateBuildSourcesFeed preserves available SHA-256 checksums', () => {
+  const feed = structuredClone(buildSourceFeed)
+  feed.builds[0].downloads[0].sha256 = 'a'.repeat(64)
+  assert.deepEqual(validateBuildSourcesFeed(feed).versions.win64[0].links, [{
+    label: 'Archive',
+    sha256: 'a'.repeat(64),
+    url: feed.builds[0].downloads[0].url
+  }])
+
+  feed.builds[0].downloads[0].sha256 = 'invalid'
+  assert.throws(() => validateBuildSourcesFeed(feed), /downloads\[0\] is invalid/)
+})
+
 test('getCompactBuildName keeps source and variant while removing repeated details', () => {
   assert.equal(
     getCompactBuildName('RobRich – Dev – AVX2 – Modified – All Codecs+ – DEB'),

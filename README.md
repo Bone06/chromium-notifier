@@ -45,6 +45,8 @@ management where Chromium permits it.
 ## Features
 
 - signed Chromium build metadata and HTTPS download links;
+- SHA-256 checksums shown for downloads when the feed provides them, for
+  manual comparison with a downloaded file; the extension does not verify files;
 - Windows x64/ARM64, macOS Intel/Apple Silicon and Linux x64 builds;
 - optional snapshot revision notifications;
 - manual update checks and distinct Chromium/extension/error badge states;

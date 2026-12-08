@@ -74,14 +74,16 @@ export const ChromiumInfo = ({
         html`
           <li>
             <span class="muted-label">Downloads: </span>
-            ${current.links.map(
-              ({ label, url }, i) => html`
-                <a href="${url}" rel="noopener noreferrer" target="_blank"
-                  >${label}</a
-                >
-                ${i + 1 < current.links.length && ', '}
-              `
-            )}
+            ${current.links.map(({ label, url }, i) => html`
+              <a href="${url}" rel="noopener noreferrer" target="_blank"
+                >${label}</a
+              >${i + 1 < current.links.length && ', '}
+            `)}
+            ${current.links.filter(link => link.sha256).map(({ label, sha256 }) => html`
+              <small class="chromium-download__checksum">
+                ${label} SHA-256: <code>${sha256}</code>
+              </small>
+            `)}
           </li>
         `}
     </ul>

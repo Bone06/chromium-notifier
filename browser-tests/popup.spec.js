@@ -9,6 +9,12 @@ for (const palette of ['blue', 'teal']) {
       await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption(theme)
       await expect(page.locator('html')).toHaveAttribute('data-accent', palette)
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+      await expect(page.locator('.chromium-download__checksum code')).toHaveText('a'.repeat(64))
+      const downloads = await page.locator('a[href="https://example.com/build.zip"], a[href="https://example.com/setup.exe"]').evaluateAll(
+        links => links.map(link => link.getBoundingClientRect().top)
+      )
+      expect(downloads).toHaveLength(2)
+      expect(Math.abs(downloads[0] - downloads[1])).toBeLessThan(1)
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
       const overflow = await page.locator('section').evaluateAll(nodes => nodes.some(node => node.scrollWidth > node.clientWidth + 1))
       expect(overflow).toBe(false)

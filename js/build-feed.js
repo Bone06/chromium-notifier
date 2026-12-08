@@ -136,7 +136,11 @@ export const validateBuildSourcesFeed = response => {
           `Invalid build source feed: ${location}.downloads[${downloadIndex}] is invalid`
         )
       }
-      return { label: download.label, url: download.url }
+      return {
+        label: download.label,
+        url: download.url,
+        ...(download.sha256 && { sha256: download.sha256 })
+      }
     })
 
     const normalizedBuild = {

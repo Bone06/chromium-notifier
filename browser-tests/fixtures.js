@@ -46,7 +46,9 @@ export const test = base.extend({
         versions: { win64: [{
           id: 'snapshot', tag: 'snapshot', displayName: 'Snapshot test build',
           channel: 'snapshot', version: '150.0.0.0', revision: '100',
-          timestamp: 1780000000, links: [{ label: 'Archive', url: 'https://example.com/build.zip' }],
+          timestamp: 1780000000, links: [{
+            label: 'Archive', sha256: 'a'.repeat(64), url: 'https://example.com/build.zip'
+          }, { label: 'Installer', url: 'https://example.com/setup.exe' }],
           releaseUrl: 'https://example.com/release',
           source: { id: 'snapshot', name: 'The Chromium Authors', stale: false }
         }] }

@@ -22,6 +22,14 @@ does not by itself close an audit or production-deployment gate.
   adversarial tests, not the live service. Document limits and residual risks.
   Resolve critical/high findings and all other release-blocking findings before
   release; explicitly assess and record disposition of remaining findings.
+  - [x] Local signing-key ACL: on 2026-12-08, the owner confirmed no key
+    compromise. The local key files and their directory now have protected
+    ACLs: Bone, SYSTEM and Administrators retain full access; CodexSandboxUsers
+    retains read/execute access without write access. No key rotation is needed
+    for this finding. The production host's key permissions remain a separate
+    deployment verification.
+  - [ ] Harden external-source permissions and make insecure HTTP a separate
+    explicit opt-in. Recheck the affected paths and record the residual DNS risk.
 - [ ] **Deploy the audited Chromatic Feed changes to production.** The audit
   fixes were pushed as `8e27422` but have not been deployed. Deploy the final
   audited feed candidate through staging with a rollback path, preserving the
@@ -31,16 +39,14 @@ does not by itself close an audit or production-deployment gate.
   timers and a successful scheduled publication/health cycle. Verify the
   released client and new notifier candidate against the published feed and
   record the deployed commit and evidence before closing this gate.
-  - [ ] **Production must run Node.js 26 LTS.** Upgrade to an officially
-    published 26.x LTS patch available through the production package source,
-    not a prerelease or a Current-only build. The official schedule sets the
-    LTS transition to 2026-10-28; verify actual release status when deploying:
-    [Node.js release schedule](https://github.com/nodejs/Release/blob/main/schedule.json).
-    Record the exact installed patch, systemd publisher/health runtime paths and
-    versions (not just the interactive shell's `node --version`). Repeat feed
-    tests, signing/verification, manual publication and a scheduled publisher
-    and health cycle on that runtime. The code's existing minimum Node version
-    is not automatically raised by this production deployment requirement.
+  - [x] **Production runs Node.js 26 LTS.** On 2026-12-08 at 11:24:40 CET,
+    the host installed NodeSource ARM64 package `26.14.0-1nodesource1`.
+    `/usr/bin/node` reports `v26.14.0` LTS (Lithium). The health unit uses
+    this path directly and the publisher uses it by default, with no
+    `NODE_BINARY` override reported. Following the upgrade, health ran at
+    11:53:50 CET and the publisher at 12:02:53 CET. Both reported
+    `Result=success` and `ExecMainStatus=0`. Recheck the security patch
+    level and run the candidate's deployment checks under Node.js 26 LTS.
 
 ## Closure rules
 

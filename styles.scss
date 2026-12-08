@@ -309,6 +309,13 @@ details[open] > summary::before { transform: translateY(-50%) rotate(90deg); }
     margin: 1em 0 0;
   }
 
+  .chromium-download__checksum {
+    color: var(--muted-text);
+    display: block;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
   .details-content a {
     text-decoration: underline;
     text-underline-offset: 2px;
