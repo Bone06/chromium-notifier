@@ -73,7 +73,8 @@ const fetchBuildFeedOnce = async config => {
     { headers },
     {
       allowNotModified: true,
-      label: 'Chromatic Feed'
+      label: 'Chromatic Feed',
+      redirect: 'error'
     }
   )
   if (response.notModified) {
@@ -86,7 +87,8 @@ const fetchBuildFeedOnce = async config => {
 
   const signatureText = await fetchText(BUILD_FEED_SIGNATURE_URL, {}, {
     label: 'Chromatic Feed signature',
-    maxResponseBytes: 4096
+    maxResponseBytes: 4096,
+    redirect: 'error'
   })
   try {
     const keyId = await verifySignedBuildFeed(response.text, signatureText)

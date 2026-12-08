@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import test from 'node:test'
+import { getAllowedExtensionUpdateEndpoint } from '../js/extension-updates.js'
 
 import {
   fetchExtensionInfo,
@@ -18,6 +19,23 @@ const fetchLocalExtensionsInfo = (extensions, prodversion, options = {}) =>
     ...options,
     allowPrivateNetwork: true
   })
+
+test('production update requests are confined to the official HTTPS endpoint', async () => {
+  const official = 'https://clients2.google.com/service/update2/crx'
+  assert.equal(getAllowedExtensionUpdateEndpoint(official)?.href, official)
+  for (const endpoint of [
+    'https://example.com/updates',
+    'http://clients2.google.com/service/update2/crx',
+    'https://clients2.google.com:8443/service/update2/crx',
+    'https://clients2.google.com/other'
+  ]) {
+    assert.equal(getAllowedExtensionUpdateEndpoint(endpoint), null)
+    await assert.rejects(
+      fetchExtensionInfo(endpoint, ['tracked-extension'], '120.0.0.0'),
+      /unsupported update endpoint/
+    )
+  }
+})
 
 const startServer = async () => {
   const requests = []
@@ -86,6 +104,13 @@ const startServer = async () => {
 
     if (url.pathname === '/unsafe-codebase') {
       apps[0] = `<app appid="${ids[0]}"><updatecheck status="ok" version="9.0.0" codebase="javascript:alert(1)" /></app>`
+    }
+
+    if (url.pathname === '/extra-metadata') {
+      apps[0] = `<app appid="${ids[0]}"><updatecheck status="ok" version="2.0.0"
+        codebase="http://127.0.0.1/files/build.crx" id="server-record"
+        prodversion="2.0.0" timestamp="0" updateUrl="https://example.com/updates"
+        size="123" /></app>`
     }
 
     response.writeHead(200, { 'content-type': 'application/xml' })
@@ -210,6 +235,24 @@ test('fetchExtensionInfo rejects timeouts and oversized responses', async t => {
     ),
     /exceeds 100 bytes/
   )
+})
+
+test('fetchExtensionInfo keeps request context and copies only supported update metadata', async t => {
+  const fixture = await startServer()
+  t.after(() => fixture.close())
+  const updateUrl = `${fixture.baseUrl}/extra-metadata`
+  const [info] = await fetchLocalExtensionInfo(updateUrl, ['tracked-extension'], '120.0.0.0')
+  assert.equal(typeof info.timestamp, 'number')
+  const { timestamp, ...fields } = info
+  assert.ok(timestamp > 0)
+  assert.deepEqual(fields, {
+    id: 'tracked-extension',
+    prodversion: '120.0.0.0',
+    updateUrl,
+    status: 'ok',
+    version: '2.0.0',
+    codebase: 'http://127.0.0.1/files/build.crx'
+  })
 })
 
 test('fetchExtensionInfo ignores unrequested ids and rejects unsafe codebases', async t => {
