@@ -6,12 +6,31 @@ does not by itself close an audit or production-deployment gate.
 
 ## Release gates (updated 2026-12-08)
 
-- [ ] **Repeat the full audit after the structural refactor.** Review both
+- [x] **Repeat the full audit after the structural refactor.** Review both
   projects at recorded candidate commit hashes, including shared presentation,
   popup lifecycle/settings races, storage compatibility, feed contract and
   freshness, update detection, regression coverage and release packaging.
   Run the unit/integration and isolated browser/accessibility suites and complete
   a manual installed-extension smoke test. Record findings, fixes and retests.
+  Reviewed notifier code commit `b3a530ed9d04aa25e83916913f4bafabea84d5ee`
+  and feed commit `45767bb98710764ca41d8b06789a524c1d2d5740` on
+  2026-12-08. The popup/settings lifecycle, storage migration, update and
+  snapshot presentation, signed feed v1 validation/freshness, producer schema,
+  feed publication and release allowlist were reviewed. Findings fixed in the
+  notifier candidate: an unsupported manifest API permission; missing parent
+  checks for external/HTTP tracking; reliance on host permission alone for
+  servers sharing a permanently allowed host; stale external results after
+  permission revocation; and misleading error-level logging for a handled
+  transient feed fetch failure. Retests: notifier lint/CSS and 115 unit tests,
+  11 isolated Chromium browser tests including axe checks in both palettes and
+  light/dark modes, 34-file package staging, and npm audit with zero reported
+  vulnerabilities. Feed tests passed 43/43; it has no npm dependencies or
+  lockfile, so npm audit does not apply there. In a separate temporary Chromium
+  profile, the packaged extension loaded with its pinned ID, verified the live
+  `feed-2026-02` signature, read 16 builds, and saved a real platform/tag
+  selection without popup errors. The popup was visually inspected. This did
+  not exercise the maintainer's active Chromium profile or a real external
+  host permission prompt. The elevated security audit below remains open.
 - [ ] **Complete an elevated security audit.** Review trust boundaries and
   adversarial cases, not just dependency vulnerability counts: feed signature,
   key lifetime/rotation, replay and stale-cache handling; untrusted JSON/XML/URLs,
