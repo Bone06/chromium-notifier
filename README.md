@@ -10,15 +10,12 @@ management where Chromium permits it.
 
 ![Chromium Update Notifications 4.1.0 popup](img/screenshot.png)
 
-## Current development status
+## Current release
 
-- The next release is blocked on a repeat full audit, an elevated security audit
-  and verified production feed deployment on Node.js 26 LTS.
-  See [release gates](RELEASE_CHECKLIST.md).
-- The current stable release is Manifest V3 version 4.1.0.
-- The development manifest is set to 4.2.0 in preparation for the next release.
+- The current stable release is Manifest V3 version 4.2.0.
+- The 4.2.0 release checks are recorded in the [release checklist](RELEASE_CHECKLIST.md).
 - Version 4.0.0 is retired: it cannot verify the currently signed production
-  feed. Update to 4.1.0; unpacked installations must be reloaded from current
+  feed. Update to 4.2.0; unpacked installations must be reloaded from current
   source.
 - Planned feed-signing key rotation is based on a 12-month maximum active
   signing lifetime, not each extension release. A new client must be available
@@ -39,7 +36,7 @@ management where Chromium permits it.
   a feed generated within the last three hours. Older cached data is retained
   with an error/stale warning; a generation time more than five minutes in the
   future is rejected without advancing rollback protection.
-- The update manifest targets the 4.1.0 CRX asset from this repository's
+- The update manifest targets the 4.2.0 CRX asset from this repository's
   [latest GitHub release](https://github.com/Bone06/chromium-notifier/releases/latest).
 
 ## Features

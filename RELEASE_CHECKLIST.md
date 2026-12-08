@@ -1,6 +1,6 @@
 # Release gates
 
-These gates are mandatory for the next release after 4.1.0. They are additional
+These gates were mandatory for the 4.2.0 release after 4.1.0. They are additional
 to existing signing-key, snapshot-history and packaging checks. A green CI run
 does not by itself close an audit or production-deployment gate.
 
@@ -30,7 +30,8 @@ does not by itself close an audit or production-deployment gate.
   `feed-2026-02` signature, read 16 builds, and saved a real platform/tag
   selection without popup errors. The popup was visually inspected. This did
   not exercise the maintainer's active Chromium profile or a real external
-  host permission prompt. The elevated security audit below remains open.
+  host permission prompt. The elevated security audit below was completed
+  separately.
 - [x] **Complete an elevated security audit.** Review trust boundaries and
   adversarial cases, not just dependency vulnerability counts: feed signature,
   key lifetime/rotation, replay and stale-cache handling; untrusted JSON/XML/URLs,
@@ -97,6 +98,12 @@ does not by itself close an audit or production-deployment gate.
     level and run the candidate's deployment checks under Node.js 26 LTS.
 
 ## Closure rules
+
+Before 4.2.0, snapshot history was checked again on 2026-12-08. Two consecutive
+Win_x64 published snapshot positions, 1766063 and 1766159, both resolve to
+Chromium 161.0.8210.0. This confirms that revision-only updates remain useful
+for Google snapshots. Recent Hibbiki releases in the sampled history instead
+advanced the full Chromium version while retaining their revision number.
 
 Audit the candidate before deploying it; finish production and client smoke
 verification before publishing the extension release. Findings that materially

@@ -82,7 +82,7 @@ test('gupdate publishes the current release', async () => {
   const [{ app, updatecheck }] = parseUpdateManifest(text)
 
   assert.equal(app.appid, 'agmndnjhilhcplobmmcbnjokdbcahlce')
-  assert.equal(updatecheck.version, '4.1.0')
+  assert.equal(updatecheck.version, '4.2.0')
   assert.equal(
     updatecheck.codebase,
     'https://github.com/Bone06/chromium-notifier/releases/latest/download/chromium-notifier.crx'
