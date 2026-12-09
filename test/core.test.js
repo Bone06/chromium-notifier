@@ -79,6 +79,10 @@ test('manifest declares only supported API permissions and optional external hos
 
 test('gupdate publishes the current release', async () => {
   const text = await readFile(new URL('../gupdate.xml', import.meta.url), 'utf8')
+  assert.equal(
+    text.match(/<gupdate\b[^>]*\bxmlns="([^"]+)"/)?.[1],
+    'http://www.google.com/update2/response'
+  )
   const [{ app, updatecheck }] = parseUpdateManifest(text)
 
   assert.equal(app.appid, 'agmndnjhilhcplobmmcbnjokdbcahlce')
