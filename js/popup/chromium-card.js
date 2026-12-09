@@ -4,14 +4,24 @@ import { getFeedKeyRotationNotice } from '../feed-signature.js'
 
 class ChecksumDetails extends Component {
   state = { copied: null, copyFailed: false }
+  feedbackTimer = null
+
+  componentWillUnmount () {
+    clearTimeout(this.feedbackTimer)
+  }
 
   copy = async (label, sha256) => {
+    let copyFailed = false
     try {
       await navigator.clipboard.writeText(sha256)
-      this.setState({ copied: label, copyFailed: false })
     } catch {
-      this.setState({ copied: label, copyFailed: true })
+      copyFailed = true
     }
+    clearTimeout(this.feedbackTimer)
+    this.setState({ copied: label, copyFailed })
+    this.feedbackTimer = setTimeout(() => {
+      this.setState({ copied: null, copyFailed: false })
+    }, 2500)
   }
 
   render ({ links }) {
@@ -22,22 +32,33 @@ class ChecksumDetails extends Component {
       <details class="chromium-download__checksums">
         <summary>Checksums</summary>
         <div class="chromium-download__checksum-list">
-          ${checksums.map(({ label, sha256 }) => html`
+          ${links.map(({ label, sha256 }) => html`
             <div class="chromium-download__checksum" key="${label}">
               <span>${label} SHA-256</span>
-              <div class="chromium-download__checksum-value">
-                <code>${sha256}</code>
-                <button
-                  type="button"
-                  aria-label="Copy ${label} SHA-256"
-                  onClick="${() => this.copy(label, sha256)}"
-                >${this.state.copied === label
-                  ? this.state.copyFailed ? 'Copy failed' : 'Copied'
-                  : 'Copy'}</button>
-              </div>
+              ${sha256
+                ? html`
+                  <div class="chromium-download__checksum-value">
+                    <code>${sha256}</code>
+                    <button
+                      type="button"
+                      aria-label="Copy ${label} SHA-256"
+                      onClick="${() => this.copy(label, sha256)}"
+                    >${this.state.copied === label
+                      ? this.state.copyFailed ? 'Retry' : 'Done'
+                      : 'Copy'}</button>
+                  </div>
+                `
+                : html`<span class="chromium-download__unavailable">Not available</span>`}
             </div>
           `)}
         </div>
+        <span class="chromium-download__copy-status" role="status" aria-live="polite" aria-atomic="true">
+          ${this.state.copied
+            ? this.state.copyFailed
+              ? `Could not copy ${this.state.copied} SHA-256. Select the checksum text to copy it.`
+              : `${this.state.copied} SHA-256 copied.`
+            : ''}
+        </span>
       </details>
     `
   }

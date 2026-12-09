@@ -334,6 +334,17 @@ details[open] > summary::before { transform: translateY(-50%) rotate(90deg); }
     padding: token.$space-2 0 0 token.$space-3;
   }
 
+  .chromium-download__unavailable { color: var(--muted-text); }
+
+  .chromium-download__copy-status {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+
   .chromium-download__checksum {
     color: var(--muted-text);
     font-size: 0.72rem;
@@ -354,6 +365,7 @@ details[open] > summary::before { transform: translateY(-50%) rotate(90deg); }
       color: var(--link);
       cursor: pointer;
       font: inherit;
+      inline-size: 3.2rem;
       padding: 0 token.$space-1;
 
       &:hover { background: var(--accent-soft); }

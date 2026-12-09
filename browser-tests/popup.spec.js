@@ -14,9 +14,46 @@ test('download checksums stay collapsed and can be copied', async ({ page }) => 
       value: { writeText: async text => { window.copiedChecksum = text } }
     })
   })
+  await page.clock.install()
+  const checksumSize = await checksums.locator('code').first().evaluate(node => ({
+    width: node.getBoundingClientRect().width,
+    height: node.getBoundingClientRect().height
+  }))
+  expect(checksumSize.height).toBeLessThan(40)
   await page.getByRole('button', { name: 'Copy Archive SHA-256' }).click()
-  await expect(checksums.getByRole('button', { name: 'Copy Archive SHA-256' })).toHaveText('Copied')
+  await expect(checksums.getByRole('button', { name: 'Copy Archive SHA-256' })).toHaveText('Done')
+  await expect(checksums.getByRole('status')).toHaveText('Archive SHA-256 copied.')
+  expect(await checksums.locator('code').first().evaluate(node => ({
+    width: node.getBoundingClientRect().width,
+    height: node.getBoundingClientRect().height
+  }))).toEqual(checksumSize)
   expect(await page.evaluate(() => window.copiedChecksum)).toBe('a'.repeat(64))
+  await page.clock.fastForward(2500)
+  await expect(checksums.getByRole('button', { name: 'Copy Archive SHA-256' })).toHaveText('Copy')
+  await expect(checksums.getByRole('status')).toBeEmpty()
+})
+
+test('checksum details identify downloads without a digest and announce copy errors', async ({ page }) => {
+  await page.evaluate(async () => {
+    const versions = structuredClone(window.popupFixture.store.versions)
+    delete versions.win64[0].links[1].sha256
+    await window.popupFixture.set({ versions })
+  })
+  await page.locator('.chromium-status > details').evaluate(details => { details.open = true })
+  const checksums = page.locator('.chromium-download__checksums')
+  await checksums.locator('summary').click()
+  await expect(checksums.locator('.chromium-download__checksum').last()).toContainText('Installer SHA-256')
+  await expect(checksums.locator('.chromium-download__checksum').last()).toContainText('Not available')
+  await expect(checksums.getByRole('button', { name: 'Copy Installer SHA-256' })).toHaveCount(0)
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async () => { throw new Error('Permission denied') } }
+    })
+  })
+  await page.getByRole('button', { name: 'Copy Archive SHA-256' }).click()
+  await expect(checksums.getByRole('status')).toContainText('Could not copy Archive SHA-256')
+  await expect(checksums.getByRole('button', { name: 'Copy Archive SHA-256' })).toHaveText('Retry')
 })
 
 for (const palette of ['blue', 'teal']) {
