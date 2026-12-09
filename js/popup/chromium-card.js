@@ -1,5 +1,47 @@
+import { Component } from '../vendor/preact-11.3.0.mjs'
 import { html } from './html.js'
 import { getFeedKeyRotationNotice } from '../feed-signature.js'
+
+class ChecksumDetails extends Component {
+  state = { copied: null, copyFailed: false }
+
+  copy = async (label, sha256) => {
+    try {
+      await navigator.clipboard.writeText(sha256)
+      this.setState({ copied: label, copyFailed: false })
+    } catch {
+      this.setState({ copied: label, copyFailed: true })
+    }
+  }
+
+  render ({ links }) {
+    const checksums = links.filter(link => link.sha256)
+    if (!checksums.length) return null
+
+    return html`
+      <details class="chromium-download__checksums">
+        <summary>Checksums</summary>
+        <div class="chromium-download__checksum-list">
+          ${checksums.map(({ label, sha256 }) => html`
+            <div class="chromium-download__checksum" key="${label}">
+              <span>${label} SHA-256</span>
+              <div class="chromium-download__checksum-value">
+                <code>${sha256}</code>
+                <button
+                  type="button"
+                  aria-label="Copy ${label} SHA-256"
+                  onClick="${() => this.copy(label, sha256)}"
+                >${this.state.copied === label
+                  ? this.state.copyFailed ? 'Copy failed' : 'Copied'
+                  : 'Copy'}</button>
+              </div>
+            </div>
+          `)}
+        </div>
+      </details>
+    `
+  }
+}
 
 export const ChromiumInfo = ({
   buildFeedKeyId,
@@ -79,11 +121,7 @@ export const ChromiumInfo = ({
                 >${label}</a
               >${i + 1 < current.links.length && ', '}
             `)}
-            ${current.links.filter(link => link.sha256).map(({ label, sha256 }) => html`
-              <small class="chromium-download__checksum">
-                ${label} SHA-256: <code>${sha256}</code>
-              </small>
-            `)}
+            <${ChecksumDetails} links="${current.links}" />
           </li>
         `}
     </ul>

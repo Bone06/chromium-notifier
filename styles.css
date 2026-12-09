@@ -419,11 +419,44 @@ details[open] > summary::before {
   font-size: smaller;
   margin: 1em 0 0;
 }
+.chromium-status .chromium-download__checksums {
+  margin-top: 0.25rem;
+  white-space: normal;
+}
+.chromium-status .chromium-download__checksums > summary {
+  color: var(--muted-text);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.chromium-status .chromium-download__checksum-list {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem 0 0 0.75rem;
+}
 .chromium-status .chromium-download__checksum {
   color: var(--muted-text);
-  display: block;
+  font-size: 0.72rem;
+}
+.chromium-status .chromium-download__checksum-value {
+  align-items: start;
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.chromium-status .chromium-download__checksum-value code {
   overflow-wrap: anywhere;
-  white-space: normal;
+}
+.chromium-status .chromium-download__checksum button {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--link);
+  cursor: pointer;
+  font: inherit;
+  padding: 0 0.25rem;
+}
+.chromium-status .chromium-download__checksum button:hover {
+  background: var(--accent-soft);
 }
 .chromium-status .details-content a {
   text-decoration: underline;

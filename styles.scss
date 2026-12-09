@@ -317,11 +317,47 @@ details[open] > summary::before { transform: translateY(-50%) rotate(90deg); }
     margin: 1em 0 0;
   }
 
+  .chromium-download__checksums {
+    margin-top: token.$space-1;
+    white-space: normal;
+
+    > summary {
+      color: var(--muted-text);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+  }
+
+  .chromium-download__checksum-list {
+    display: grid;
+    gap: token.$space-2;
+    padding: token.$space-2 0 0 token.$space-3;
+  }
+
   .chromium-download__checksum {
     color: var(--muted-text);
-    display: block;
-    overflow-wrap: anywhere;
-    white-space: normal;
+    font-size: 0.72rem;
+
+    &-value {
+      align-items: start;
+      display: grid;
+      gap: token.$space-2;
+      grid-template-columns: minmax(0, 1fr) auto;
+
+      code { overflow-wrap: anywhere; }
+    }
+
+    button {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: token.$radius-small;
+      color: var(--link);
+      cursor: pointer;
+      font: inherit;
+      padding: 0 token.$space-1;
+
+      &:hover { background: var(--accent-soft); }
+    }
   }
 
   .details-content a {

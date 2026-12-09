@@ -50,7 +50,7 @@ export const test = base.extend({
           channel: 'snapshot', version: '150.0.0.0', revision: '100',
           timestamp: 1780000000, links: [{
             label: 'Archive', sha256: 'a'.repeat(64), url: 'https://example.com/build.zip'
-          }, { label: 'Installer', url: 'https://example.com/setup.exe' }],
+          }, { label: 'Installer', sha256: 'b'.repeat(64), url: 'https://example.com/setup.exe' }],
           releaseUrl: 'https://example.com/release',
           source: { id: 'snapshot', name: 'The Chromium Authors', stale: false }
         }] }

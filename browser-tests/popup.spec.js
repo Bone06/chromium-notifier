@@ -1,6 +1,24 @@
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect } from './fixtures.js'
 
+test('download checksums stay collapsed and can be copied', async ({ page }) => {
+  const checksums = page.locator('.chromium-download__checksums')
+  await expect(checksums).toHaveCount(1)
+  await page.locator('.chromium-status > details').evaluate(details => { details.open = true })
+  await expect(checksums.locator('code').first()).toBeHidden()
+  await checksums.locator('summary').click()
+  await expect(checksums.locator('code')).toHaveText(['a'.repeat(64), 'b'.repeat(64)])
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async text => { window.copiedChecksum = text } }
+    })
+  })
+  await page.getByRole('button', { name: 'Copy Archive SHA-256' }).click()
+  await expect(checksums.getByRole('button', { name: 'Copy Archive SHA-256' })).toHaveText('Copied')
+  expect(await page.evaluate(() => window.copiedChecksum)).toBe('a'.repeat(64))
+})
+
 for (const palette of ['blue', 'teal']) {
   for (const theme of ['light', 'dark']) {
     test(`${palette}/${theme}: readable controls, distinct picker states and no overflow`, async ({ page }, testInfo) => {
@@ -9,7 +27,7 @@ for (const palette of ['blue', 'teal']) {
       await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption(theme)
       await expect(page.locator('html')).toHaveAttribute('data-accent', palette)
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
-      await expect(page.locator('.chromium-download__checksum code')).toHaveText('a'.repeat(64))
+      await expect(page.locator('.chromium-download__checksum code')).toHaveText(['a'.repeat(64), 'b'.repeat(64)])
       const downloads = await page.locator('a[href="https://example.com/build.zip"], a[href="https://example.com/setup.exe"]').evaluateAll(
         links => links.map(link => link.getBoundingClientRect().top)
       )
