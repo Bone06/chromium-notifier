@@ -1,7 +1,7 @@
 import { html } from './html.js'
 import { DEFAULT_BADGE_COLORS } from '../badge.js'
 import { getCompactBuildName, getPlatformDisplayName } from '../core.js'
-import { getExternalSource } from '../external-source-permissions.js'
+import { canTrackExternalSources, getExternalSource } from '../external-source-permissions.js'
 import {
   changeAccent, changeBadgeColor, changeBoolSetting, changePlatform,
   changeTag, changeTheme
@@ -140,7 +140,7 @@ export const Settings = ({
         </small>
       </p>`}
 
-      ${extensionsTrack && trackExternalExtensionUpdates && [...new Map(extensions.map(({ updateUrl }) => {
+      ${canTrackExternalSources({ extensionsTrack, trackExternalExtensionUpdates }) && [...new Map(extensions.map(({ updateUrl }) => {
         const source = getExternalSource(updateUrl, true)
         return [source?.origin, source]
       }).filter(([origin]) => origin)).values()].filter(source =>
@@ -155,7 +155,7 @@ export const Settings = ({
         </p>
       `)}
 
-      ${extensionsTrack && trackExternalExtensionUpdates && html`<p style="margin: 1rem 0;">
+      ${canTrackExternalSources({ extensionsTrack, trackExternalExtensionUpdates }) && html`<p style="margin: 1rem 0;">
         <label class="checkbox-setting">
           <input
             checked="${allowInsecureExtensionUpdates === true}"

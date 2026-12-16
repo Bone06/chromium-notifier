@@ -13,3 +13,9 @@ export const getExternalSource = (updateUrl, allowInsecure = false) => {
 
 export const hasExternalSourcePermission = async source =>
   chrome.permissions.contains({ origins: [source.pattern] })
+
+export const canTrackExternalSources = config =>
+  config.extensionsTrack === true && config.trackExternalExtensionUpdates === true
+
+export const canTrackInsecureSources = config =>
+  canTrackExternalSources(config) && config.allowInsecureExtensionUpdates === true

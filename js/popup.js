@@ -2,7 +2,7 @@ import { Component, render } from './vendor/preact-11.3.0.mjs'
 import { getConfig, getInstalledExtensions } from './utils.js'
 import { getUpdatePresentation } from './presentation.js'
 import { isStoreUpdateEndpoint } from './extension-updates.js'
-import { getExternalSource, hasExternalSourcePermission } from './external-source-permissions.js'
+import { canTrackExternalSources, canTrackInsecureSources, getExternalSource, hasExternalSourcePermission } from './external-source-permissions.js'
 import { html } from './popup/html.js'
 import { ChromiumInfo } from './popup/chromium-card.js'
 import { ExtensionsInfo } from './popup/extensions-card.js'
@@ -78,8 +78,8 @@ class App extends Component {
 
   onExternalSourcePermission = async source => {
     try {
-      if (this.state.extensionsTrack !== true || this.state.trackExternalExtensionUpdates !== true ||
-        (source.insecure && this.state.allowInsecureExtensionUpdates !== true)) return
+      if (!canTrackExternalSources(this.state) ||
+        (source.insecure && !canTrackInsecureSources(this.state))) return
       const granted = this.state.externalGrants[source.origin] === true
       if (granted) {
         const config = await getConfig()
@@ -261,11 +261,10 @@ class App extends Component {
       this.state, { snapshotNotice: this.state.snapshotNotice }
     )
     const visibleExtensionErrors = (extensionsErrors ?? []).filter(({ updateUrl }) =>
-      isStoreUpdateEndpoint(updateUrl) || (extensionsTrack === true &&
-        trackExternalExtensionUpdates === true &&
+      isStoreUpdateEndpoint(updateUrl) || (canTrackExternalSources(this.state) &&
         Array.isArray(this.state.approvedExternalOrigins) &&
         this.state.approvedExternalOrigins.includes(
-          getExternalSource(updateUrl, this.state.allowInsecureExtensionUpdates === true)?.origin
+          getExternalSource(updateUrl, canTrackInsecureSources(this.state))?.origin
         ))
     )
 
@@ -302,7 +301,7 @@ class App extends Component {
               extensionsErrors="${visibleExtensionErrors}"
               extensionsGeneralError="${extensionsGeneralError}"
               extensionsInfo="${extensionsInfo}"
-              extensionsUpdateSummary="${extensionsTrack === true && trackExternalExtensionUpdates === true ? extensionsUpdateSummary : {}}"
+              extensionsUpdateSummary="${canTrackExternalSources(this.state) ? extensionsUpdateSummary : {}}"
               managementError="${managementError}"
               onRemoveExtension="${this.onRemoveExtension}"
               onToggleExtension="${this.onToggleExtension}"

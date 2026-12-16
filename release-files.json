@@ -16,6 +16,7 @@
   "js/extension-updates.js",
   "js/external-source-permissions.js",
   "js/feed-signature.js",
+  "js/network.js",
   "js/popup.js",
   "js/popup/chromium-card.js",
   "js/popup/extensions-card.js",

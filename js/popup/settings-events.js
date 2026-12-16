@@ -1,3 +1,4 @@
+import { canTrackExternalSources } from '../external-source-permissions.js'
 import { getConfig } from '../utils.js'
 import { getDefaultBadgeColors } from '../badge.js'
 
@@ -8,8 +9,9 @@ export const changeBoolSetting = ({ target }) => {
   const { checked, name } = target
   if (checked && (name === 'trackExternalExtensionUpdates' || name === 'allowInsecureExtensionUpdates')) {
     new Promise(resolve => chrome.storage.local.get(resolve)).then(config => {
-      const allowed = config.extensionsTrack === true &&
-        (name !== 'allowInsecureExtensionUpdates' || config.trackExternalExtensionUpdates === true)
+      const allowed = name === 'allowInsecureExtensionUpdates'
+        ? canTrackExternalSources(config)
+        : config.extensionsTrack === true
       if (!allowed) {
         target.checked = false
         return
