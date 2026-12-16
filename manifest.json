@@ -35,6 +35,6 @@
   "host_permissions": ["https://bone06.ddns.net/*", "https://clients2.google.com/*"],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
   "update_url": "https://raw.githubusercontent.com/Bone06/chromium-notifier/master/gupdate.xml",
-  "version": "4.2.0",
-  "version_name": "4.2.0"
+  "version": "4.2.1",
+  "version_name": "4.2.1"
 }
