@@ -60,6 +60,9 @@ by default. **Track updates from external sources** is off by default and lets
 the notifier contact update servers specified by installed extensions. Each
 external server requires explicit approval in Settings; optional hosts also
 require a browser host permission.
+The extension checks the server name in the update URL, but cannot independently
+verify the IP address that Chromium resolves for that name. A permitted name may
+resolve to a private network address. Approve only servers you trust.
 Only HTTPS is allowed by default. Insecure HTTP requires its own opt-in and
 host permission; HTTP requests and responses are unencrypted. The manifest
 keeps permanent access only to the signed feed and Chrome Web Store hosts.

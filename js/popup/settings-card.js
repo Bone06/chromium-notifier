@@ -137,6 +137,7 @@ export const Settings = ({
         </label>
         <small id="external-update-warning" class="selected-build-details">
           Only approved sources are contacted. Grant access to each trusted server below.
+          A permitted server name may resolve to a private network address; enable this only for sources you trust.
         </small>
       </p>`}
 
@@ -146,28 +147,37 @@ export const Settings = ({
       }).filter(([origin]) => origin)).values()].filter(source =>
         !source.insecure || allowInsecureExtensionUpdates
       ).map(source => html`
-        <p class="external-source-setting" key="${source.origin}">
+        <div key="${source.origin}">
+        <p class="external-source-setting">
           <span>${source.origin}${source.insecure ? ' (HTTP)' : ''}</span>
           <button
             onClick="${() => onExternalSourcePermission(source)}"
             type="button"
           >${externalGrants[source.origin] ? 'Revoke access' : 'Allow access'}</button>
         </p>
+        ${source.insecure && externalGrants[source.origin] === true && html`
+          <small class="selected-build-details">
+            HTTP tracking for this source will be removed. Switch to an HTTPS update source when available.
+          </small>
+        `}
+        </div>
       `)}
 
       ${canTrackExternalSources({ extensionsTrack, trackExternalExtensionUpdates }) && html`<p style="margin: 1rem 0;">
         <label class="checkbox-setting">
           <input
             checked="${allowInsecureExtensionUpdates === true}"
+            aria-describedby="insecure-update-warning"
             name="allowInsecureExtensionUpdates"
             onChange="${changeBoolSetting}"
             type="checkbox"
           />
           Allow insecure HTTP sources
         </label>
-        <small class="selected-build-details">
+        <small id="insecure-update-warning" class="selected-build-details">
           HTTP sends update requests without encryption. Network observers can read or alter responses.
-          Enable only for sources you trust; this may also reach private networks through DNS.
+          Support for HTTP update sources will be removed in a future release.
+          Switch to an HTTPS update source when available.
         </small>
       </p>`}
 

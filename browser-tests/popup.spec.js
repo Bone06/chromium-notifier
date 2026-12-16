@@ -117,7 +117,7 @@ test('external update links appear only while external tracking is enabled', asy
   await page.getByText('Settings', { exact: true }).click()
   const externalTracking = page.getByRole('checkbox', { name: 'Track updates from external sources' })
   await expect(externalTracking).not.toBeChecked()
-  await expect(externalTracking).toHaveAccessibleDescription(/Grant access to each trusted server/)
+  await expect(externalTracking).toHaveAccessibleDescription(/A permitted server name may resolve to a private network address/)
 
   const codebase = 'https://example.com/extension.crx'
   await page.evaluate(async codebase => {
@@ -161,6 +161,7 @@ test('external settings appear only when their parent tracking is active', async
   await expect(insecure).toHaveCount(0)
   await external.check()
   await expect(insecure).toBeVisible()
+  await expect(insecure).toHaveAccessibleDescription(/HTTP update sources will be removed/)
   await expect(page.getByRole('button', { name: 'Allow access' })).toBeVisible()
   await insecure.check()
   await external.uncheck()
